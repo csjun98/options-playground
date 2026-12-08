@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Options Playground</title>
+<style>
+  :root{
+    --bg:#0e1117; --panel:#171b22; --panel2:#1f2530; --ink:#e6edf3; --dim:#8b949e;
+    --acc:#58a6ff; --green:#3fb950; --red:#f85149; --yellow:#d29922; --purple:#bc8cff;
+    --line:#30363d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--acc);text-decoration:none}
+  button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+  button:hover{border-color:var(--acc)}
+  button:disabled{opacity:.6;cursor:default}
+  button.primary{background:var(--acc);color:#04101f;border-color:transparent;font-weight:600}
+  button.ghost{background:transparent}
+  .wrap{max-width:1280px;margin:0 auto;padding:22px 20px 80px}
+  h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}
+  h2{font-size:19px;margin:24px 0 10px}
+  h3{font-size:15px;margin:14px 0 6px;color:var(--acc)}
+  p{margin:10px 0}
+  ul{margin:8px 0;padding-left:22px}
+  li{margin:4px 0}
+  .sub{color:var(--dim);font-size:14px}
+  .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);margin-right:6px}
+  .pill.normal{color:var(--acc);border-color:var(--acc)}
+  .pill.pro{color:var(--purple);border-color:var(--purple)}
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .grid{display:grid;gap:16px}
+  .grid.cols-2{grid-template-columns:1.1fr .9fr}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:880px){.grid.cols-2,.grid.cols-3,.grid.cols-4{grid-template-columns:1fr}}
+  /* Top-level mode tabs (Normal / Pro) */
+  .mode-tabs{display:flex;gap:0;margin-bottom:0;border-bottom:1px solid var(--line)}
+  .mode-tabs button{background:transparent;border:none;border-bottom:2px solid transparent;border-radius:0;padding:10px 18px;color:var(--dim);font-size:16px;font-weight:500}
+  .mode-tabs button.active{color:var(--ink);border-bottom-color:var(--acc)}
+  .mode-tabs button .badge{display:inline-block;margin-left:6px;font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid currentColor;opacity:.7}
+  /* Sub-tabs within each mode */
+  .tabs{display:flex;gap:6px;margin:12px 0 14px;border-bottom:1px solid var(--line)}
+  .tabs button{background:transparent;border:none;border-bottom:2px solid transparent;border-radius:0;padding:6px 12px;color:var(--dim);font-size:14px}
+  .tabs button.active{color:var(--ink);border-bottom-color:var(--acc)}
+  .lesson-nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 18px}
+  .lesson-nav button{padding:6px 10px;font-size:13px}
+  .lesson-nav button.active{background:var(--acc);color:#04101f;border-color:transparent}
+  .slider{display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;margin:6px 0}
+  .slider label{color:var(--dim);font-size:13px}
+  .slider input[type=range]{width:100%;accent-color:var(--acc)}
+  .slider .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-size:13px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px}
+  .stat .k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  .stat .v{font-size:17px;font-variant-numeric:tabular-nums;margin-top:2px}
+  .stat .v.pos{color:var(--green)} .stat .v.neg{color:var(--red)}
+  .greek-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
+  .greek{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+  .greek .k{font-size:11px;color:var(--dim)} .greek .v{font-size:15px;font-variant-numeric:tabular-nums;margin-top:2px}
+  .greek .desc{font-size:10px;color:var(--dim);margin-top:2px;line-height:1.3}
+  select,input[type=number]{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 8px;font:inherit}
+  svg{display:block;width:100%;height:auto}
+  .legend{font-size:12px;color:var(--dim);display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:12px;height:2px;display:inline-block}
+  .callout{border-left:3px solid var(--yellow);background:rgba(210,153,34,.08);padding:10px 12px;border-radius:4px;margin:10px 0;color:#f0e3c4;font-size:13px}
+  .callout.info{border-left-color:var(--acc);background:rgba(88,166,255,.08);color:#cdd9e5}
+  .quiz{margin-top:14px;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+  .quiz .q{font-weight:600;margin-bottom:8px}
+  .quiz button{margin:4px 4px 0 0;padding:6px 10px;font-size:13px}
+  .quiz button.correct{background:var(--green);color:#04110a;border-color:transparent}
+  .quiz button.wrong{background:var(--red);color:#fff;border-color:transparent}
+  .quiz .explain{margin-top:8px;font-size:13px;color:var(--dim);display:none;padding-top:8px;border-top:1px solid var(--line)}
+  .preset-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+  .preset-grid button{padding:10px;font-size:14px;text-align:left}
+  .preset-grid button .pn{font-weight:600;color:var(--ink)}
+  .preset-grid button .pd{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+  .pos-list table{width:100%;border-collapse:collapse}
+  .pos-list th,.pos-list td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+  .pos-list th{color:var(--dim);font-weight:500}
+  .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#0a0d12;border:1px solid var(--line);padding:10px;border-radius:6px;font-size:13px;overflow-x:auto}
+  .heatmap-legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);margin-top:5px}
+  .heatmap-bar{flex:1;height:10px;background:linear-gradient(to right,#1f2530,#bc8cff,#d29922,#3fb950);border-radius:2px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--acc);color:var(--ink);padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99}
+  .toast.show{opacity:1}
+  .mode-section{display:none}
+  .mode-section.active{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Options Playground</h1>
+<p class="sub">Learn how options work by dragging sliders, watching payoff curves, and simulating time passing. Start in Normal mode; switch to Pro for Greeks, surfaces, and Monte Carlo.</p>
+
+<div class="mode-tabs" id="modeTabs">
+  <button data-mode="normal" class="active">Normal <span class="badge">beginner</span></button>
+  <button data-mode="pro">Pro <span class="badge">advanced</span></button>
+</div>
+
+<!-- ====================================================== -->
+<!-- ============== NORMAL MODE =========================== -->
+<!-- ====================================================== -->
+<section id="mode-normal" class="mode-section active">
+  <div class="tabs" id="normalTabs">
+    <button data-tab="n-learn" class="active">Learn</button>
+    <button data-tab="n-playground">Playground</button>
+    <button data-tab="n-simulator">Simulator</button>
+  </div>
+
+  <div id="tab-n-learn">
+    <div class="lesson-nav" id="nLessonNav"></div>
+    <div id="nLessonContent"></div>
+  </div>
+
+  <div id="tab-n-playground" style="display:none">
+    <div class="grid cols-2">
+      <div class="card">
+        <h2 style="margin-top:0">Pick a preset</h2>
+        <div class="preset-grid">
+          <button data-preset="long_call"><span class="pn">📈 Long Call</span><span class="pd">Bullish. Risk capped, unlimited upside.</span></button>
+          <button data-preset="long_put"><span class="pn">📉 Long Put</span><span class="pd">Bearish. Profit if stock falls.</span></button>
+          <button data-preset="short_call"><span class="pn">✍️ Short Call</span><span class="pd">Collect premium. Cap upside, unlimited risk.</span></button>
+          <button data-preset="short_put"><span class="pn">🛡️ Cash-Secured Put</span><span class="pd">Collect premium, willing to buy at strike.</span></button>
+        </div>
+        <h3>Adjust the inputs</h3>
+        <div class="slider"><label>Strike K</label>
+          <input type="range" id="npg_K" min="50" max="200" step="1" value="100">
+          <span class="val" id="npg_K_v">$100</span></div>
+        <div class="slider"><label>Spot S</label>
+          <input type="range" id="npg_S" min="50" max="200" step="1" value="100">
+          <span class="val" id="npg_S_v">$100</span></div>
+        <div class="slider"><label>Volatility σ</label>
+          <input type="range" id="npg_v" min="0.05" max="1" step="0.01" value="0.30">
+          <span class="val" id="npg_v_v">30%</span></div>
+        <div class="slider"><label>Days to exp</label>
+          <input type="range" id="npg_t" min="1" max="180" step="1" value="30">
+          <span class="val" id="npg_t_v">30</span></div>
+        <h3>What it's worth</h3>
+        <div class="stats">
+          <div class="stat"><div class="k">Option price</div><div class="v" id="npg_price">—</div></div>
+          <div class="stat"><div class="k">Intrinsic value</div><div class="v" id="npg_intrinsic">—</div></div>
+          <div class="stat"><div class="k">Time value</div><div class="v" id="npg_timeval">—</div></div>
+          <div class="stat"><div class="k">Moneyness</div><div class="v" id="npg_itm">—</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Payoff diagram</h2>
+        <svg id="npg_payoff" viewBox="0 0 460 280"></svg>
+        <div class="legend">
+          <span><i style="background:var(--acc)"></i> P&amp;L at expiration</span>
+          <span><i style="background:var(--yellow)"></i> P&amp;L today</span>
+          <span><i style="background:var(--purple)"></i> Strike</span>
+        </div>
+        <div class="callout" id="npg_callout"></div>
+        <div class="callout info">
+          <b>How to read this:</b> the blue line shows what you'd make or lose at expiration for every possible stock price. Above the dashed line = profit; below = loss. The yellow line is where you'd be today.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-n-simulator" style="display:none">
+    <div class="grid cols-2">
+      <div class="card">
+        <h2 style="margin-top:0">Watch time pass</h2>
+        <p class="sub">Set up an option, then run it forward day-by-day. See how the stock wiggles and the option decays.</p>
+        <div class="slider"><label>Type</label>
+          <select id="nsim_type" style="width:100%"><option value="call">Call</option><option value="put">Put</option></select>
+          <span></span></div>
+        <div class="slider"><label>Strike K</label>
+          <input type="range" id="nsim_K" min="50" max="200" step="1" value="100">
+          <span class="val" id="nsim_K_v">$100</span></div>
+        <div class="slider"><label>Start spot</label>
+          <input type="range" id="nsim_S0" min="50" max="200" step="1" value="100">
+          <span class="val" id="nsim_S0_v">$100</span></div>
+        <div class="slider"><label>Volatility σ</label>
+          <input type="range" id="nsim_v" min="0.05" max="1" step="0.01" value="0.30">
+          <span class="val" id="nsim_v_v">30%</span></div>
+        <div class="slider"><label>Days to exp</label>
+          <input type="range" id="nsim_t" min="7" max="120" step="1" value="45">
+          <span class="val" id="nsim_t_v">45</span></div>
+        <div class="slider"><label>Price paid</label>
+          <input type="number" id="nsim_paid" step="0.01" value="3.50" style="width:100%">
+          <span></span></div>
+        <h3>Controls</h3>
+        <div class="row">
+          <button id="nsim_reset" class="ghost">↺ Reset</button>
+          <button id="nsim_step">Step 1 day</button>
+          <button id="nsim_run" class="primary">▶ Run</button>
+          <button id="nsim_pause" class="ghost">⏸ Pause</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Result</h2>
+        <svg id="nsim_path" viewBox="0 0 460 220"></svg>
+        <div class="stats">
+          <div class="stat"><div class="k">Day</div><div class="v" id="nsim_day">0</div></div>
+          <div class="stat"><div class="k">Spot</div><div class="v" id="nsim_spot">—</div></div>
+          <div class="stat"><div class="k">Option value</div><div class="v" id="nsim_optval">—</div></div>
+          <div class="stat"><div class="k">P&amp;L</div><div class="v" id="nsim_pnl">—</div></div>
+        </div>
+        <div id="nsim_msg" class="callout" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================== -->
+<!-- ============== PRO MODE ============================== -->
+<!-- ====================================================== -->
+<section id="mode-pro" class="mode-section">
+  <div class="tabs" id="proTabs">
+    <button data-tab="p-learn" class="active">Learn</button>
+    <button data-tab="p-playground">Playground</button>
+    <button data-tab="p-surfaces">Surfaces</button>
+    <button data-tab="p-simulator">Monte Carlo</button>
+    <button data-tab="p-strategies">Strategies</button>
+    <button data-tab="p-glossary">Glossary</button>
+  </div>
+
+  <div id="tab-p-learn">
+    <div class="lesson-nav" id="pLessonNav"></div>
+    <div id="pLessonContent"></div>
+  </div>
+
+  <div id="tab-p-playground" style="display:none">
+    <div class="grid cols-2">
+      <div class="card">
+        <h2 style="margin-top:0">Option</h2>
+        <div class="slider"><label>Type</label>
+          <select id="pg_type" style="width:100%"><option value="call">Call</option><option value="put">Put</option></select>
+          <span></span></div>
+        <div class="slider"><label>Position</label>
+          <select id="pg_pos" style="width:100%"><option value="long">Long</option><option value="short">Short</option></select>
+          <span></span></div>
+        <div class="slider"><label>Strike K</label>
+          <input type="range" id="pg_K" min="50" max="200" step="1" value="100">
+          <span class="val" id="pg_K_v">$100</span></div>
+        <div class="slider"><label>Spot S</label>
+          <input type="range" id="pg_S" min="50" max="200" step="1" value="100">
+          <span class="val" id="pg_S_v">$100</span></div>
+        <div class="slider"><label>Volatility σ</label>
+          <input type="range" id="pg_v" min="0.05" max="1" step="0.01" value="0.30">
+          <span class="val" id="pg_v_v">30%</span></div>
+        <div class="slider"><label>Days to exp</label>
+          <input type="range" id="pg_t" min="1" max="365" step="1" value="30">
+          <span class="val" id="pg_t_v">30</span></div>
+        <div class="slider"><label>Rate r</label>
+          <input type="range" id="pg_r" min="0" max="0.1" step="0.001" value="0.04">
+          <span class="val" id="pg_r_v">4.0%</span></div>
+        <h3>Price &amp; Greeks</h3>
+        <div class="stats">
+          <div class="stat"><div class="k">Price</div><div class="v" id="pg_price">—</div></div>
+          <div class="stat"><div class="k">Intrinsic</div><div class="v" id="pg_intrinsic">—</div></div>
+          <div class="stat"><div class="k">Time value</div><div class="v" id="pg_timeval">—</div></div>
+          <div class="stat"><div class="k">ITM?</div><div class="v" id="pg_itm">—</div></div>
+        </div>
+        <div class="greek-grid">
+          <div class="greek"><div class="k">Delta</div><div class="v" id="pg_delta">—</div><div class="desc">Δ$/ΔS</div></div>
+          <div class="greek"><div class="k">Gamma</div><div class="v" id="pg_gamma">—</div><div class="desc">Δδ/ΔS</div></div>
+          <div class="greek"><div class="k">Theta</div><div class="v" id="pg_theta">—</div><div class="desc">$/day</div></div>
+          <div class="greek"><div class="k">Vega</div><div class="v" id="pg_vega">—</div><div class="desc">$/1%vol</div></div>
+          <div class="greek"><div class="k">Rho</div><div class="v" id="pg_rho">—</div><div class="desc">$/1%r</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Payoff &amp; P&amp;L curve</h2>
+        <svg id="pg_payoff" viewBox="0 0 460 280"></svg>
+        <div class="legend">
+          <span><i style="background:var(--acc)"></i> At expiration</span>
+          <span><i style="background:var(--yellow)"></i> Today</span>
+          <span><i style="background:var(--purple)"></i> Strike</span>
+        </div>
+        <div class="callout" id="pg_callout"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-p-surfaces" style="display:none">
+    <div class="card">
+      <h2 style="margin-top:0">Option price &amp; Greeks as surfaces</h2>
+      <p class="sub">Each cell is one option: spot (x-axis) × days to expiration (y-axis). Color = the metric value. Spot what happens to price/delta/gamma/theta/vega as you move through the surface.</p>
+      <div class="grid cols-2">
+        <div>
+          <div class="slider"><label>Type</label>
+            <select id="sf_type" style="width:100%"><option value="call">Call</option><option value="put">Put</option></select>
+            <span></span></div>
+          <div class="slider"><label>Strike K</label>
+            <input type="range" id="sf_K" min="50" max="200" step="1" value="100">
+            <span class="val" id="sf_K_v">$100</span></div>
+          <div class="slider"><label>Volatility σ</label>
+            <input type="range" id="sf_v" min="0.05" max="1" step="0.01" value="0.30">
+            <span class="val" id="sf_v_v">30%</span></div>
+          <div class="slider"><label>Rate r</label>
+            <input type="range" id="sf_r" min="0" max="0.1" step="0.001" value="0.04">
+            <span class="val" id="sf_r_v">4.0%</span></div>
+          <div class="slider"><label>Metric</label>
+            <select id="sf_metric" style="width:100%">
+              <option value="price">Price</option>
+              <option value="delta">Delta</option>
+              <option value="gamma">Gamma</option>
+              <option value="theta">Theta</option>
+              <option value="vega">Vega</option>
+            </select>
+            <span></span></div>
+        </div>
+        <div>
+          <svg id="sf_heat" viewBox="0 0 460 280"></svg>
+          <div class="heatmap-legend">
+            <span id="sf_lo">low</span>
+            <div class="heatmap-bar"></div>
+            <span id="sf_hi">high</span>
+          </div>
+          <div class="callout" id="sf_callout"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-p-simulator" style="display:none">
+    <div class="grid cols-2">
+      <div class="card">
+        <h2 style="margin-top:0">Monte Carlo simulator</h2>
+        <p class="sub">Run <b>N</b> random price paths simultaneously. See the distribution of option payoffs and the probability of profit.</p>
+        <div class="slider"><label>Type</label>
+          <select id="sim_type" style="width:100%"><option value="call">Call</option><option value="put">Put</option></select>
+          <span></span></div>
+        <div class="slider"><label>Strike K</label>
+          <input type="range" id="sim_K" min="50" max="200" step="1" value="100">
+          <span class="val" id="sim_K_v">$100</span></div>
+        <div class="slider"><label>Start spot</label>
+          <input type="range" id="sim_S0" min="50" max="200" step="1" value="100">
+          <span class="val" id="sim_S0_v">$100</span></div>
+        <div class="slider"><label>Volatility σ</label>
+          <input type="range" id="sim_v" min="0.05" max="1" step="0.01" value="0.30">
+          <span class="val" id="sim_v_v">30%</span></div>
+        <div class="slider"><label>Days to exp</label>
+          <input type="range" id="sim_t" min="7" max="180" step="1" value="45">
+          <span class="val" id="sim_t_v">45</span></div>
+        <div class="slider"><label>Drift μ/yr</label>
+          <input type="range" id="sim_mu" min="-0.3" max="0.3" step="0.01" value="0.0">
+          <span class="val" id="sim_mu_v">0%</span></div>
+        <div class="slider"><label>Paths N</label>
+          <input type="range" id="sim_n" min="10" max="200" step="5" value="60">
+          <span class="val" id="sim_n_v">60</span></div>
+        <div class="slider"><label>Price paid</label>
+          <input type="number" id="sim_paid" step="0.01" value="3.50" style="width:100%">
+          <span></span></div>
+        <div class="row" style="margin-top:10px">
+          <button id="sim_run" class="primary">▶ Run simulation</button>
+          <button id="sim_clear" class="ghost">Clear</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Results</h2>
+        <svg id="sim_paths" viewBox="0 0 460 220"></svg>
+        <div class="stats">
+          <div class="stat"><div class="k">Avg payoff</div><div class="v" id="sim_avgpay">—</div></div>
+          <div class="stat"><div class="k">Avg P&amp;L</div><div class="v" id="sim_avgpnl">—</div></div>
+          <div class="stat"><div class="k">% profitable</div><div class="v" id="sim_pct">—</div></div>
+          <div class="stat"><div class="k">Max / Min</div><div class="v" id="sim_range" style="font-size:13px">—</div></div>
+        </div>
+        <svg id="sim_dist" viewBox="0 0 460 160" style="margin-top:8px"></svg>
+        <div class="legend"><span><i style="background:var(--green)"></i> Profit</span><span><i style="background:var(--red)"></i> Loss</span><span><i style="background:var(--acc);border-top:1px dashed var(--acc)"></i> Median</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-p-strategies" style="display:none">
+    <div class="grid cols-2">
+      <div class="card">
+        <h2 style="margin-top:0">Strategy builder</h2>
+        <div class="row" style="align-items:center;margin-bottom:6px">
+          <select id="str_preset" style="flex:1">
+            <option value="">— preset —</option>
+            <option value="long_call">Long Call</option>
+            <option value="long_put">Long Put</option>
+            <option value="covered_call">Covered Call</option>
+            <option value="cash_secured_put">Cash-Secured Put</option>
+            <option value="bull_call_spread">Bull Call Spread</option>
+            <option value="bear_put_spread">Bear Put Spread</option>
+            <option value="iron_condor">Iron Condor</option>
+            <option value="straddle">Long Straddle</option>
+            <option value="strangle">Long Strangle</option>
+            <option value="butterfly">Long Butterfly</option>
+          </select>
+          <button id="str_load">Load</button>
+          <button id="str_clear" class="ghost">Clear</button>
+        </div>
+        <div class="row" style="align-items:flex-end;margin-bottom:6px">
+          <div>
+            <label class="sub">Add leg</label>
+            <div class="row" style="margin-top:3px">
+              <select id="str_add_type"><option value="call">Call</option><option value="put">Put</option></select>
+              <select id="str_add_pos"><option value="long">Long</option><option value="short">Short</option></select>
+              <input id="str_add_K" type="number" placeholder="Strike" value="100" style="width:70px">
+              <input id="str_add_qty" type="number" placeholder="Qty" value="1" style="width:54px">
+              <button id="str_add">+ Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="pos-list">
+          <table><thead><tr><th>Type</th><th>Pos</th><th>Strike</th><th>Qty</th><th></th></tr></thead>
+          <tbody id="str_legs"></tbody></table>
+        </div>
+        <h3>Market</h3>
+        <div class="slider"><label>Spot S</label>
+          <input type="range" id="str_S" min="50" max="200" step="1" value="100">
+          <span class="val" id="str_S_v">$100</span></div>
+        <div class="slider"><label>Volatility σ</label>
+          <input type="range" id="str_v" min="0.05" max="1" step="0.01" value="0.25">
+          <span class="val" id="str_v_v">25%</span></div>
+        <div class="slider"><label>Days to exp</label>
+          <input type="range" id="str_t" min="7" max="180" step="1" value="30">
+          <span class="val" id="str_t_v">30</span></div>
+        <div class="stats" style="margin-top:8px">
+          <div class="stat"><div class="k">Net cost</div><div class="v" id="str_cost">—</div></div>
+          <div class="stat"><div class="k">Max loss</div><div class="v" id="str_maxloss">—</div></div>
+          <div class="stat"><div class="k">Max gain</div><div class="v" id="str_maxgain">—</div></div>
+          <div class="stat"><div class="k">Breakeven(s)</div><div class="v" id="str_be" style="font-size:12px">—</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Payoff</h2>
+        <svg id="str_payoff" viewBox="0 0 460 280"></svg>
+        <div class="legend">
+          <span><i style="background:var(--acc)"></i> At expiration</span>
+          <span><i style="background:var(--yellow)"></i> Today</span>
+        </div>
+        <div class="callout" id="str_callout"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-p-glossary" style="display:none">
+    <div class="card">
+      <h2 style="margin-top:0">Glossary</h2>
+      <input id="gloss_search" placeholder="filter..." style="width:100%;margin-bottom:8px">
+      <div id="gloss_body"></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<div class="toast" id="toast"></div>
+<script src="engine.js"></script>
+<script>
+"use strict";
+
+/* ========= Math (inlined fallback if engine.js missing) ========= */
+if (typeof bs !== 'function') {
+  const SQRT2PI = Math.sqrt(2*Math.PI);
+  function normPdf(x){ return Math.exp(-0.5*x*x)/SQRT2PI; }
+  function normCdf(x){
+    const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;
+    const sign=x<0?-1:1, ax=Math.abs(x)/Math.SQRT2, t=1/(1+p*ax);
+    const y=1-((((a5*t+a4)*t+a3)*t+a2)*t+a1)*t*Math.exp(-ax*ax);
+    return 0.5*(1+sign*y);
+  }
+  const N=normCdf, phi=normPdf;
+  window.bs = function(type,S,K,tDays,sigma,r){
+    const T=Math.max(tDays,1e-6)/365;
+    if(sigma<=0||T<=0){
+      const intr=type==='call'?Math.max(S-K,0):Math.max(K-S,0);
+      const d=type==='call'?(S>K?1:(S<K?0:0.5)):(S<K?-1:(S>K?0:-0.5));
+      return {price:intr,delta:d,gamma:0,theta:0,vega:0,rho:0};
+    }
+    const sqT=Math.sqrt(T);
+    const d1=(Math.log(S/K)+(r+0.5*sigma*sigma)*T)/(sigma*sqT);
+    const d2=d1-sigma*sqT;
+    const disc=Math.exp(-r*T);
+    let price,delta,rho;
+    if(type==='call'){price=S*N(d1)-K*disc*N(d2);delta=N(d1);rho=K*T*disc*N(d2)/100;}
+    else {price=K*disc*N(-d2)-S*N(-d1);delta=N(d1)-1;rho=-K*T*disc*N(-d2)/100;}
+    const gamma=phi(d1)/(S*sigma*sqT);
+    const theta=(-(S*phi(d1)*sigma)/(2*sqT)-r*K*disc*(type==='call'?N(d2):-N(-d2)))/365;
+    const vega=S*phi(d1)*sqT/100;
+    return {price,delta,gamma,theta,vega,rho};
+  };
+  window.intrinsic = (type,S,K)=>type==='call'?Math.max(S-K,0):Math.max(K-S,0);
+  window.gauss = function(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  window.$ = s => document.querySelector(s);
+  window.money = (x,sign=false)=>{if(x===null||x===undefined||isNaN(x))return '—';const s=x<0?'-$':(sign?'+$':'$');return s+Math.abs(x).toFixed(2);};
+  window.num = (x,d=2)=>(x===null||x===undefined||isNaN(x))?'—':x.toFixed(d);
+  window.drawPayoff = function(opts){
+    const svg=document.getElementById(opts.id);
+    const W=+svg.viewBox.baseVal.width,H=+svg.viewBox.baseVal.height;
+    const padL=44,padR=14,padT=14,padB=30;
+    const iw=W-padL-padR,ih=H-padT-padB;
+    const xMin=opts.xMin,xMax=opts.xMax;
+    let yMin=opts.yMin,yMax=opts.yMax;
+    if(yMin===undefined||yMax===undefined){
+      let lo=Infinity,hi=-Infinity;const Np=160;
+      for(let i=0;i<=Np;i++){const x=xMin+(xMax-xMin)*i/Np;const yE=opts.fExp?opts.fExp(x):0;const yT=opts.fToday?opts.fToday(x):0;lo=Math.min(lo,yE,yT);hi=Math.max(hi,yE,yT);}
+      const pad=(hi-lo)*0.18||1;yMin=Math.floor(lo-pad);yMax=Math.ceil(hi+pad);
+    }
+    const xPx=x=>padL+(x-xMin)/(xMax-xMin)*iw;
+    const yPx=y=>padT+(yMax-y)/(yMax-yMin)*ih;
+    const parts=[];
+    const yT=niceTicks(yMin,yMax,5);
+    yT.forEach(y=>{const py=yPx(y);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="#21262d"/>`);parts.push(`<text x="${padL-6}" y="${py+3}" text-anchor="end" fill="#8b949e" font-size="10">${formatTick(y)}</text>`);});
+    const xT=niceTicks(xMin,xMax,6);
+    xT.forEach(x=>{const px=xPx(x);parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#21262d"/>`);parts.push(`<text x="${px}" y="${H-padB+14}" text-anchor="middle" fill="#8b949e" font-size="10">$${Math.round(x)}</text>`);});
+    if(yMin<0&&yMax>0){const py=yPx(0);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="#6e7681" stroke-dasharray="2 2"/>`);}
+    if(opts.strikeMarker!==undefined){const px=xPx(opts.strikeMarker);parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#bc8cff" stroke-dasharray="3 3"/>`);parts.push(`<text x="${px+4}" y="${padT+10}" fill="#bc8cff" font-size="10">K=${opts.strikeMarker}</text>`);}
+    if(opts.spotMarker!==undefined){const px=xPx(opts.spotMarker);parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#d29922"/>`);if(opts.fExp)parts.push(`<circle cx="${px}" cy="${yPx(opts.fExp(opts.spotMarker))}" r="4" fill="#d29922"/>`);}
+    (opts.breakevens||[]).forEach(be=>{if(be<xMin||be>xMax)return;const px=xPx(be);parts.push(`<circle cx="${px}" cy="${yPx(0)}" r="3.5" fill="#58a6ff"/>`);parts.push(`<text x="${px+5}" y="${yPx(0)-6}" fill="#58a6ff" font-size="10">BE</text>`);});
+    if(opts.fExp){
+      if(opts.fillExp!==false){
+        const Np=180;let gD='',lD='';
+        for(let i=0;i<=Np;i++){const x=xMin+(xMax-xMin)*i/Np;const y=opts.fExp(x);if(isNaN(y))continue;const py=yPx(y);gD+=(i===0?'M':'L')+xPx(x).toFixed(1)+' '+(py<zeroY?py:zeroY).toFixed(1)+' ';lD+=(i===0?'M':'L')+xPx(x).toFixed(1)+' '+(py>zeroY?py:zeroY).toFixed(1)+' ';}
+        const zeroY=yPx(0);gD+=` L ${xPx(xMax).toFixed(1)} ${zeroY} L ${xPx(xMin).toFixed(1)} ${zeroY} Z`;lD+=` L ${xPx(xMax).toFixed(1)} ${zeroY} L ${xPx(xMin).toFixed(1)} ${zeroY} Z`;
+        parts.push(`<path d="${gD}" fill="rgba(63,185,80,0.10)"/><path d="${lD}" fill="rgba(248,81,73,0.10)"/>`);
+      }
+      const Np=180;let d='';for(let i=0;i<=Np;i++){const x=xMin+(xMax-xMin)*i/Np;const y=opts.fExp(x);if(isNaN(y))continue;d+=(i===0?'M':'L')+xPx(x).toFixed(1)+' '+yPx(y).toFixed(1)+' ';}
+      parts.push(`<path d="${d}" fill="none" stroke="#58a6ff" stroke-width="2.4"/>`);
+    }
+    if(opts.fToday){const Np=180;let d='';for(let i=0;i<=Np;i++){const x=xMin+(xMax-xMin)*i/Np;const y=opts.fToday(x);if(isNaN(y))continue;d+=(i===0?'M':'L')+xPx(x).toFixed(1)+' '+yPx(y).toFixed(1)+' ';}parts.push(`<path d="${d}" fill="none" stroke="#d29922" stroke-width="1.6" stroke-dasharray="5 3"/>`);}
+    parts.push(`<text x="${padL}" y="${H-4}" fill="#8b949e" font-size="10">Spot at expiration →</text>`);
+    svg.innerHTML=parts.join('');
+  };
+  window.niceTicks = function(lo,hi,n){const range=hi-lo;if(range<=0)return[lo];const step0=range/n;const mag=Math.pow(10,Math.floor(Math.log10(step0)));const norm=step0/mag;let step;if(norm<1.5)step=1;else if(norm<3)step=2;else if(norm<7)step=5;else step=10;step*=mag;const start=Math.ceil(lo/step)*step;const out=[];for(let v=start;v<=hi+1e-9;v+=step)out.push(Math.round(v*100)/100);return out;};
+  window.formatTick = function(y){if(Math.abs(y)>=1000)return(y/1000).toFixed(1)+'k';if(Math.abs(y)>=10)return Math.round(y).toString();return y.toFixed(1);};
+}
+
+/* ========= Mode switching (Normal / Pro) ========= */
+const modeTabs = document.querySelectorAll('#modeTabs button');
+modeTabs.forEach(b=>{
+  b.addEventListener('click', ()=>{
+    modeTabs.forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.mode-section').forEach(s=>s.classList.remove('active'));
+    $('#mode-'+b.dataset.mode).classList.add('active');
+    // refresh whatever's visible
+    if (b.dataset.mode==='normal') { nUpdatePlayground(); }
+    else { pUpdatePlayground(); updateSurface(); updateStrategy(); }
+  });
+});
+
+/* ========= Sub-tab switching ========= */
+function bindSubTabs(containerId){
+  const btns = document.querySelectorAll(`#${containerId} button`);
+  btns.forEach(b=>{
+    b.addEventListener('click', ()=>{
+      btns.forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      const parent = b.closest('.mode-section');
+      parent.querySelectorAll('[id^="tab-"]').forEach(s=>s.style.display='none');
+      const target = parent.querySelector('#tab-'+b.dataset.tab);
+      if (target) target.style.display='block';
+      // trigger refreshes
+      if (b.dataset.tab==='n-playground') nUpdatePlayground();
+      if (b.dataset.tab==='p-playground') pUpdatePlayground();
+      if (b.dataset.tab==='p-surfaces') updateSurface();
+      if (b.dataset.tab==='p-strategies') updateStrategy();
+      if (b.dataset.tab==='n-simulator') nResetSimulator();
+    });
+  });
+}
+bindSubTabs('normalTabs');
+bindSubTabs('proTabs');
+
+/* ========= Lessons ========= */
+function quiz(q, opts, correctIdx, explain){
+  const id = 'q'+Math.random().toString(36).slice(2,8);
+  let html = `<div class="quiz" data-id="${id}" data-correct="${correctIdx}"><div class="q">${q}</div>`;
+  opts.forEach((o,i)=>{ html += `<button data-i="${i}">${o}</button>`; });
+  html += `<div class="explain">${explain}</div></div>`;
+  return html;
+}
+const NORMAL_LESSONS = [
+  { nav:'1. What is an option?', body:`
+    <h2>What is an option?</h2>
+    <p>An <b>option</b> is a contract that gives its owner the <b>right, but not the obligation</b>, to buy or sell 100 shares of a stock at a pre-agreed <b>strike price</b>, on or before a specific <b>expiration date</b>.</p>
+    <p>Two flavors:</p>
+    <ul>
+      <li><b>Call</b> 📈 — the right to <b>buy</b> at the strike. You want the stock to go <span style="color:var(--green)">up</span>.</li>
+      <li><b>Put</b> 📉 — the right to <b>sell</b> at the strike. You want the stock to go <span style="color:var(--red)">down</span>.</li>
+    </ul>
+    <div class="callout">Key idea: it's <b>optional</b> for the buyer. Worst case is losing the premium you paid.</div>
+    <h3>Two sides to every trade</h3>
+    <div class="grid cols-2">
+      <div class="card"><h3 style="margin-top:0">Long call (buyer)</h3><p>Pay premium, profit if stock rises. Loss capped at premium, profit unlimited.</p></div>
+      <div class="card"><h3 style="margin-top:0">Short call (writer)</h3><p>Collect premium, lose if stock rises. Profit capped at premium, loss unlimited.</p></div>
+    </div>
+    <p>Try the <span class="pill">Playground</span> tab: click <b>Long Call</b>, then drag Spot above and below the Strike.</p>
+    ${quiz('A call option gives the buyer the right to:',
+      ['Buy shares at the strike price','Sell shares at the strike price','Receive dividends','Short the stock'],
+      0, 'A call = right to BUY. A put = right to SELL.')}
+  `},
+  { nav:'2. Anatomy', body:`
+    <h2>The parts of an option</h2>
+    <p>Every option has three core parts:</p>
+    <div class="grid cols-3">
+      <div class="card"><h3 style="margin-top:0">Strike (K)</h3><p>The price at which you can exercise.</p></div>
+      <div class="card"><h3 style="margin-top:0">Expiration</h3><p>The last day the contract exists.</p></div>
+      <div class="card"><h3 style="margin-top:0">Premium</h3><p>= intrinsic value + time value.</p></div>
+    </div>
+    <div class="formula">premium = intrinsic_value + time_value</div>
+    <div class="formula">call intrinsic = max(S − K, 0)<br>put intrinsic  = max(K − S, 0)</div>
+    <h3>Three states</h3>
+    <div class="grid cols-3">
+      <div class="card"><div class="pill">ITM</div><b>In-the-money</b><p>Has intrinsic value. Call: S &gt; K. Put: S &lt; K.</p></div>
+      <div class="card"><div class="pill">ATM</div><b>At-the-money</b><p>Spot ≈ strike.</p></div>
+      <div class="card"><div class="pill">OTM</div><b>Out-of-the-money</b><p>No intrinsic value.</p></div>
+    </div>
+    <div class="callout">An OTM option at expiration is worth $0 and expires worthless.</div>
+    ${quiz('A call with strike $50. Stock is $42. What is the intrinsic value?',
+      ['$8','$0','-$8','$42'], 1,
+      'call intrinsic = max(S−K,0) = max(42−50,0) = 0. OTM calls have zero intrinsic value.')}
+  `},
+  { nav:'3. Payoff diagrams', body:`
+    <h2>Payoff diagrams — the hockey stick</h2>
+    <p>The single most important chart in options. It shows your <b>P&amp;L at expiration</b> for every possible ending stock price.</p>
+    <p>Open <span class="pill">Playground</span> and pick <b>Long Call</b> with K=100. Below 100, the line is flat at −premium. Above 100, it rises 1-for-1 — the hockey stick.</p>
+    <h3>The four basic shapes</h3>
+    <div class="grid cols-2">
+      <div class="card"><h3 style="margin-top:0">📈 Long Call</h3><p>Loss capped at premium, profit unlimited. <b>Breakeven</b> = K + premium.</p></div>
+      <div class="card"><h3 style="margin-top:0">📉 Long Put</h3><p>Loss capped at premium, profit as stock falls. Breakeven = K − premium.</p></div>
+      <div class="card"><h3 style="margin-top:0">✍️ Short Call</h3><p>Profit capped at premium, loss unlimited.</p></div>
+      <div class="card"><h3 style="margin-top:0">🛡️ Short Put</h3><p>Profit capped at premium, large loss if stock crashes.</p></div>
+    </div>
+    <div class="callout"><b>Breakeven</b> is the spot price at expiration where P&amp;L = 0. Long call: BE = K + premium. Long put: BE = K − premium.</div>
+    ${quiz('You buy a $100-strike call for $4. What is your breakeven stock price?',
+      ['$96','$100','$104','$108'], 2,
+      'BE = strike + premium = 100 + 4 = 104. Stock must close above $104 to profit.')}
+  `},
+  { nav:'4. Time & volatility', body:`
+    <h2>Time decay &amp; volatility</h2>
+    <p>Two forces shape <b>time value</b>:</p>
+    <h3>1. Time to expiration</h3>
+    <p>More time = more chance the stock moves your way = more expensive option. As expiration approaches, time value decays — slowly at first, then faster in the last ~30 days.</p>
+    <p>Open <span class="pill">Simulator</span>, set Days=60 and Run. Watch the option lose value day-by-day even when the stock is flat.</p>
+    <h3>2. Implied volatility (σ)</h3>
+    <p>The market's expectation of how much the stock will wiggle. Higher volatility = bigger expected moves = more valuable option.</p>
+    <div class="callout">Earnings, FDA announcements, and Fed meetings all spike implied volatility — and it collapses ("vol crush") right after the event.</div>
+    <p>Try in <span class="pill">Playground</span>: set S=K=100, 30 days. Drag Volatility from 10% to 80% and watch the price climb.</p>
+    ${quiz('All else equal, an option with MORE time to expiration is:',
+      ['Worth less','Worth more','Worth the same','Worth zero'], 1,
+      'More time = more chance the stock moves your way = higher time value = higher premium.')}
+    ${quiz('Right after an earnings report, implied volatility typically:',
+      ['Spikes higher','Collapses','Unchanged','Doubles permanently'], 1,
+      '"Vol crush" — uncertainty resolves, IV drops sharply. Option prices fall even if the stock barely moved.')}
+  `}
+];
+
+const PRO_LESSONS = [
+  { nav:'1. What is an option?', body:`
+    <h2>What is an option?</h2>
+    <p>An <b>option</b> is a contract giving its owner the <b>right, but not the obligation</b>, to buy or sell 100 shares at a pre-agreed <b>strike</b> on or before <b>expiration</b>.</p>
+    <ul><li><b>Call</b> — right to buy. Bullish.</li><li><b>Put</b> — right to sell. Bearish.</li></ul>
+    <div class="callout">It's optional for the buyer — worst case is losing the premium paid.</div>
+    ${quiz('A call option gives the buyer the right to:',
+      ['Buy shares at the strike','Sell shares at the strike','Receive dividends','Short the stock'], 0,
+      'A call = right to BUY. A put = right to SELL.')}
+  `},
+  { nav:'2. Anatomy', body:`
+    <h2>Anatomy</h2>
+    <div class="formula">premium = intrinsic_value + time_value</div>
+    <div class="formula">call intrinsic = max(S − K, 0)<br>put intrinsic  = max(K − S, 0)</div>
+    <p><b>ITM</b>: has intrinsic value. <b>ATM</b>: S ≈ K. <b>OTM</b>: no intrinsic value.</p>
+    ${quiz('A call with strike $50. Stock is $42. Intrinsic value?',
+      ['$8','$0','-$8','$42'], 1, 'max(42−50,0) = 0. OTM calls have zero intrinsic value.')}
+  `},
+  { nav:'3. Payoff diagrams', body:`
+    <h2>Payoff diagrams</h2>
+    <p>P&amp;L vs spot price at expiration. The hockey stick for a long call: flat at −premium below K, rising 1-for-1 above K.</p>
+    <div class="callout">Long call breakeven = K + premium. Long put breakeven = K − premium.</div>
+    ${quiz('You buy a $100-strike call for $4. Breakeven?',
+      ['$96','$100','$104','$108'], 2, 'BE = K + premium = 104.')}
+  `},
+  { nav:'4. Time & volatility', body:`
+    <h2>Time decay &amp; volatility</h2>
+    <p>Time value decays as expiration approaches (theta). Implied volatility scales expected moves (vega). Both feed into the option's premium.</p>
+    <div class="callout">Vol crush: IV drops sharply after events resolve. Option prices fall even if the stock barely moved.</div>
+    ${quiz('All else equal, more time to expiration means the option is:',
+      ['Worth less','Worth more','Same','Zero'], 1,
+      'More time = more chance to move your way = higher premium.')}
+  `},
+  { nav:'5. The Greeks', body:`
+    <h2>The Greeks</h2>
+    <div class="greek-grid">
+      <div class="greek"><div class="k">Delta</div><div style="font-size:18px">Δ</div><div class="desc">dP/dS</div></div>
+      <div class="greek"><div class="k">Gamma</div><div style="font-size:18px">Γ</div><div class="desc">dΔ/dS</div></div>
+      <div class="greek"><div class="k">Theta</div><div style="font-size:18px">Θ</div><div class="desc">dP/dt</div></div>
+      <div class="greek"><div class="k">Vega</div><div style="font-size:18px">ν</div><div class="desc">dP/dσ</div></div>
+      <div class="greek"><div class="k">Rho</div><div style="font-size:18px">ρ</div><div class="desc">dP/dr</div></div>
+    </div>
+    <p>Delta ≈ probability of expiring ITM. Gamma peaks ATM near expiration (why short-dated ATM options are so volatile). Theta is negative for longs. Vega is long for longs.</p>
+    <p>Open <span class="pill">Surfaces</span> to see each Greek as a heatmap across spot × time.</p>
+    ${quiz('A call has delta 0.40. Stock rises $2. Option price change?',
+      ['+$0.40','+$0.80','+$2.00','+$0.20'], 1, 'ΔP ≈ delta × ΔS = 0.40 × 2 = +$0.80.')}
+  `},
+  { nav:'6. Strategies', body:`
+    <h2>Strategies</h2>
+    <p><b>Long call</b>: bullish, defined risk. <b>Covered call</b>: own shares + sell call (income, capped upside). <b>Cash-secured put</b>: willing to buy at strike. <b>Bull call spread</b>: cheaper defined-risk bullish. <b>Iron condor</b>: neutral, range-bound. <b>Straddle</b>: big move either way.</p>
+    ${quiz('A covered call is:',
+      ['Buying a call with cash','Owning shares + selling a call','Selling a put without collateral','Buying a call and selling a put'],
+      1, 'Covered = short call is covered by shares you own.')}
+  `}
+];
+
+function renderLesson(which, i){
+  const L = (which==='normal'?NORMAL_LESSONS:PRO_LESSONS)[i];
+  const host = which==='normal'?$('#nLessonContent'):$('#pLessonContent');
+  host.innerHTML = L.body;
+  const navSel = which==='normal'?'#nLessonNav':'#pLessonNav';
+  document.querySelectorAll(navSel+' button').forEach((b,idx)=>b.classList.toggle('active', idx===i));
+  host.querySelectorAll('.quiz').forEach(qz=>{
+    const correct=+qz.dataset.correct;
+    const explain=qz.querySelector('.explain');
+    qz.querySelectorAll('button').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const chosen=+btn.dataset.i;
+        qz.querySelectorAll('button').forEach(b=>{const bi=+b.dataset.i;b.classList.remove('correct','wrong');if(bi===correct)b.classList.add('correct');else if(bi===chosen)b.classList.add('wrong');b.disabled=true;});
+        explain.style.display='block';
+      });
+    });
+  });
+}
+(function buildLessonNavs(){
+  const nNav=$('#nLessonNav'), pNav=$('#pLessonNav');
+  NORMAL_LESSONS.forEach((L,i)=>{const b=document.createElement('button');b.textContent=L.nav;b.addEventListener('click',()=>renderLesson('normal',i));nNav.appendChild(b);});
+  PRO_LESSONS.forEach((L,i)=>{const b=document.createElement('button');b.textContent=L.nav;b.addEventListener('click',()=>renderLesson('pro',i));pNav.appendChild(b);});
+  renderLesson('normal',0); renderLesson('pro',0);
+})();
+
+/* ========= Normal Playground ========= */
+const npg = { preset:'long_call', K:100, S:100, v:0.30, t:30 };
+function presetToOption(p){
+  if(p==='long_call')return{type:'call',pos:'long'};
+  if(p==='long_put')return{type:'put',pos:'long'};
+  if(p==='short_call')return{type:'call',pos:'short'};
+  if(p==='short_put')return{type:'put',pos:'short'};
+}
+document.querySelectorAll('#tab-n-playground .preset-grid button').forEach(b=>{
+  b.addEventListener('click',()=>{ npg.preset=b.dataset.preset; nUpdatePlayground(); });
+});
+function nBind(id,key,fmt,transform){
+  const el=$('#'+id), lbl=$('#'+id+'_v');
+  const upd=()=>{ npg[key]=transform?transform(el.value):+el.value; lbl.textContent=fmt(npg[key]); nUpdatePlayground(); };
+  el.addEventListener('input',upd);
+}
+nBind('npg_K','K',v=>'$'+v);
+nBind('npg_S','S',v=>'$'+v);
+nBind('npg_v','v',v=>(v*100).toFixed(0)+'%',v=>+v);
+nBind('npg_t','t',v=>v+'');
+function nUpdatePlayground(){
+  const opt=presetToOption(npg.preset);
+  const r=bs(opt.type,npg.S,npg.K,npg.t,npg.v,0.04);
+  const intr=intrinsic(opt.type,npg.S,npg.K);
+  const premiumPaid=r.price;
+  const fExp=S=>opt.pos==='long'?intrinsic(opt.type,S,npg.K)-premiumPaid:premiumPaid-intrinsic(opt.type,S,npg.K);
+  const fToday=S=>{const v=bs(opt.type,S,npg.K,npg.t,npg.v,0.04).price;return opt.pos==='long'?v-premiumPaid:premiumPaid-v;};
+  const be=opt.type==='call'?npg.K+premiumPaid:npg.K-premiumPaid;
+  const itm=(opt.type==='call'&&npg.S>npg.K)||(opt.type==='put'&&npg.S<npg.K);
+  $('#npg_price').textContent=money(r.price);
+  $('#npg_intrinsic').textContent=money(intr);
+  $('#npg_timeval').textContent=money(r.price-intr);
+  const itmEl=$('#npg_itm'); itmEl.textContent=itm?'ITM':'OTM'; itmEl.className='v '+(itm?'pos':'neg');
+  const xMin=Math.max(20,npg.K*0.5), xMax=npg.K*1.5;
+  drawPayoff({id:'npg_payoff',xMin,xMax,fExp,fToday,fillExp:true,strikeMarker:npg.K,spotMarker:npg.S,breakevens:[be]});
+  const c=$('#npg_callout');
+  const labels={
+    long_call:`📈 Long call: pay <b>${money(premiumPaid)}</b> for the right to buy at $${npg.K}. Breakeven <b>$${be.toFixed(2)}</b>. Max loss = ${money(premiumPaid)}.`,
+    long_put:`📉 Long put: pay <b>${money(premiumPaid)}</b> for the right to sell at $${npg.K}. Breakeven <b>$${be.toFixed(2)}</b>. Max loss = ${money(premiumPaid)}.`,
+    short_call:`✍️ Short call: collect <b>${money(premiumPaid)}</b>. Breakeven <b>$${be.toFixed(2)}</b>. Max gain = ${money(premiumPaid)} (loss is unlimited).`,
+    short_put:`🛡️ Short put: collect <b>${money(premiumPaid)}</b>. Breakeven <b>$${be.toFixed(2)}</b>. Max gain = ${money(premiumPaid)} (large loss if stock crashes).`,
+  };
+  c.innerHTML=labels[npg.preset];
+}
+nUpdatePlayground();
+
+/* ========= Normal Simulator ========= */
+const nsim={type:'call',K:100,S0:100,v:0.30,t:45,paid:3.50,day:0,path:[],optPath:[],timer:null};
+function nSimBind(id,key,fmt,transform){
+  const el=$('#'+id), lbl=$('#'+id+'_v');
+  const upd=()=>{ nsim[key]=transform?transform(el.value):+el.value; lbl.textContent=fmt(nsim[key]); if(!nsim.timer)nResetSimulator(); };
+  el.addEventListener('input',upd);
+}
+$('#nsim_type').addEventListener('change',e=>{nsim.type=e.target.value;if(!nsim.timer)nResetSimulator();});
+nSimBind('nsim_K','K',v=>'$'+v);
+nSimBind('nsim_S0','S0',v=>'$'+v);
+nSimBind('nsim_v','v',v=>(v*100).toFixed(0)+'%',v=>+v);
+nSimBind('nsim_t','t',v=>v+'');
+$('#nsim_paid').addEventListener('input',e=>{nsim.paid=+e.target.value;nUpdateSimDisplay();});
+$('#nsim_reset').addEventListener('click',nResetSimulator);
+$('#nsim_step').addEventListener('click',()=>nSimStep());
+$('#nsim_run').addEventListener('click',()=>{
+  if(nsim.timer)return;
+  if(nsim.day>=nsim.t)nResetSimulator();
+  $('#nsim_run').disabled=true;
+  nsim.timer=setInterval(()=>{
+    if(nsim.day>=nsim.t){nSimPause();$('#nsim_run').disabled=false;return;}
+    nSimStep();
+  },400);
+});
+$('#nsim_pause').addEventListener('click',nSimPause);
+function nSimPause(){if(nsim.timer){clearInterval(nsim.timer);nsim.timer=null;}$('#nsim_run').disabled=false;}
+function nResetSimulator(){
+  nSimPause();
+  nsim.day=0; nsim.path=[nsim.S0];
+  const v0=bs(nsim.type,nsim.S0,nsim.K,nsim.t,nsim.v,0.04).price;
+  nsim.optPath=[v0];
+  nUpdateSimDisplay();
+}
+function nSimStep(){
+  if(nsim.day>=nsim.t)return;
+  const dt=1/365;
+  const Sprev=nsim.path[nsim.path.length-1];
+  const Snew=Sprev*Math.exp((0.0-0.5*nsim.v*nsim.v)*dt+nsim.v*Math.sqrt(dt)*gauss());
+  nsim.path.push(Snew);
+  nsim.day++;
+  const rem=nsim.t-nsim.day;
+  const v=bs(nsim.type,Snew,nsim.K,rem,nsim.v,0.04).price;
+  nsim.optPath.push(v);
+  nUpdateSimDisplay();
+}
+function nUpdateSimDisplay(){
+  const S=nsim.path[nsim.path.length-1];
+  const optV=nsim.optPath[nsim.optPath.length-1];
+  const pnl=optV-nsim.paid;
+  $('#nsim_day').textContent=nsim.day+' / '+nsim.t;
+  $('#nsim_spot').textContent='$'+S.toFixed(2);
+  $('#nsim_optval').textContent=money(optV);
+  const pnlEl=$('#nsim_pnl'); pnlEl.textContent=money(pnl,true); pnlEl.className='v '+(pnl>=0?'pos':'neg');
+  nDrawSimChart();
+  const msg=$('#nsim_msg');
+  if(nsim.day>=nsim.t){
+    const payoff=intrinsic(nsim.type,S,nsim.K);
+    const finalPnl=payoff-nsim.paid;
+    msg.style.display='block'; msg.className='callout';
+    if(finalPnl>0)msg.innerHTML=`🎉 Expired <b>ITM</b>. Payoff ${money(payoff)}, net P&amp;L <b style="color:var(--green)">${money(finalPnl,true)}</b>.`;
+    else if(payoff>0)msg.innerHTML=`Expired ITM but payoff ${money(payoff)} &lt; premium ${money(nsim.paid)}. Net <b style="color:var(--red)">${money(finalPnl,true)}</b>.`;
+    else msg.innerHTML=`Expired <b>OTM</b> — worthless. Net loss <b style="color:var(--red)">${money(-nsim.paid)}</b>.`;
+  } else { msg.style.display='none'; }
+}
+function nDrawSimChart(){
+  const svg=$('#nsim_path');
+  const W=460,H=220,padL=40,padR=12,padT=14,padB=26;
+  const iw=W-padL-padR,ih=H-padT-padB;
+  if(nsim.path.length<2){svg.innerHTML='';return;}
+  let sMin=Math.min(...nsim.path),sMax=Math.max(...nsim.path);
+  let oMin=Math.min(...nsim.optPath),oMax=Math.max(...nsim.optPath);
+  if(sMax===sMin)sMax=sMin+1;
+  if(oMax===oMin)oMax=oMin+1;
+  const sPad=(sMax-sMin)*0.1,oPad=(oMax-oMin)*0.15;
+  sMin-=sPad;sMax+=sPad;oMin-=oPad;oMax+=oPad;
+  const xPx=i=>padL+(i/nsim.t)*iw;
+  const sY=v=>padT+(sMax-v)/(sMax-sMin)*ih;
+  const oY=v=>padT+(oMax-v)/(oMax-oMin)*ih;
+  let parts=[];
+  niceTicks(sMin,sMax,4).forEach(v=>{const py=sY(v);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="#21262d"/>`);parts.push(`<text x="${padL-5}" y="${py+3}" text-anchor="end" fill="#8b949e" font-size="10">${formatTick(v)}</text>`);});
+  let d1='';nsim.path.forEach((v,i)=>{d1+=(i===0?'M':'L')+xPx(i).toFixed(1)+' '+sY(v).toFixed(1)+' ';});
+  parts.push(`<path d="${d1}" fill="none" stroke="#e6edf3" stroke-width="1.8"/>`);
+  let d2='';nsim.optPath.forEach((v,i)=>{d2+=(i===0?'M':'L')+xPx(i).toFixed(1)+' '+oY(v).toFixed(1)+' ';});
+  parts.push(`<path d="${d2}" fill="none" stroke="#58a6ff" stroke-width="2"/>`);
+  const kY=sY(nsim.K);
+  parts.push(`<line x1="${padL}" y1="${kY}" x2="${W-padR}" y2="${kY}" stroke="#bc8cff" stroke-dasharray="3 3"/>`);
+  parts.push(`<text x="${W-padR-2}" y="${kY-3}" text-anchor="end" fill="#bc8cff" font-size="10">K=$${nsim.K}</text>`);
+  const lastI=nsim.path.length-1;
+  parts.push(`<circle cx="${xPx(lastI)}" cy="${sY(nsim.path[lastI])}" r="3.5" fill="#e6edf3"/>`);
+  parts.push(`<circle cx="${xPx(lastI)}" cy="${oY(nsim.optPath[lastI])}" r="3.5" fill="#58a6ff"/>`);
+  parts.push(`<text x="${padL+4}" y="${padT+11}" fill="#e6edf3" font-size="10">— Spot</text>`);
+  parts.push(`<text x="${padL+70}" y="${padT+11}" fill="#58a6ff" font-size="10">— Option value</text>`);
+  svg.innerHTML=parts.join('');
+}
+nResetSimulator();
+
+/* ========= Pro Playground ========= */
+const pg={type:'call',pos:'long',K:100,S:100,v:0.30,t:30,r:0.04};
+function pBind(id,key,fmt,transform){
+  const el=$('#'+id), lbl=$('#'+id+'_v');
+  const upd=()=>{ pg[key]=transform?transform(el.value):+el.value; lbl.textContent=fmt(pg[key]); pUpdatePlayground(); };
+  el.addEventListener('input',upd);
+}
+$('#pg_type').addEventListener('change',e=>{pg.type=e.target.value;pUpdatePlayground();});
+$('#pg_pos').addEventListener('change',e=>{pg.pos=e.target.value;pUpdatePlayground();});
+pBind('pg_K','K',v=>'$'+v);
+pBind('pg_S','S',v=>'$'+v);
+pBind('pg_v','v',v=>(v*100).toFixed(0)+'%',v=>+v);
+pBind('pg_t','t',v=>v+'');
+pBind('pg_r','r',v=>(v*100).toFixed(1)+'%',v=>+v);
+function pUpdatePlayground(){
+  const r=bs(pg.type,pg.S,pg.K,pg.t,pg.v,pg.r);
+  const sign=pg.pos==='long'?1:-1;
+  const intr=intrinsic(pg.type,pg.S,pg.K);
+  const premiumPaid=r.price;
+  const fExp=S=>pg.pos==='long'?intrinsic(pg.type,S,pg.K)-premiumPaid:premiumPaid-intrinsic(pg.type,S,pg.K);
+  const fToday=S=>{const v=bs(pg.type,S,pg.K,pg.t,pg.v,pg.r).price;return pg.pos==='long'?v-premiumPaid:premiumPaid-v;};
+  const be=pg.type==='call'?pg.K+premiumPaid:pg.K-premiumPaid;
+  const itm=(pg.type==='call'&&pg.S>pg.K)||(pg.type==='put'&&pg.S<pg.K);
+  $('#pg_price').textContent=money(r.price);
+  $('#pg_intrinsic').textContent=money(intr);
+  $('#pg_timeval').textContent=money(r.price-intr);
+  const itmEl=$('#pg_itm'); itmEl.textContent=itm?'ITM':'OTM'; itmEl.className='v '+(itm?'pos':'neg');
+  $('#pg_delta').textContent=num(r.delta*sign,3);
+  $('#pg_gamma').textContent=num(r.gamma,4);
+  $('#pg_theta').textContent=num(r.theta*sign,3);
+  $('#pg_vega').textContent=num(r.vega*sign,3);
+  $('#pg_rho').textContent=num(r.rho*sign,3);
+  const xMin=Math.max(20,pg.K*0.5), xMax=pg.K*1.5;
+  drawPayoff({id:'pg_payoff',xMin,xMax,fExp,fToday,fillExp:true,strikeMarker:pg.K,spotMarker:pg.S,breakevens:[be]});
+  const c=$('#pg_callout');
+  if(pg.pos==='long'&&pg.type==='call')c.innerHTML=`Long call: pay ${money(premiumPaid)}, BE=$${be.toFixed(2)}, max loss ${money(premiumPaid)}.`;
+  else if(pg.pos==='long'&&pg.type==='put')c.innerHTML=`Long put: pay ${money(premiumPaid)}, BE=$${be.toFixed(2)}, max loss ${money(premiumPaid)}.`;
+  else if(pg.pos==='short'&&pg.type==='call')c.innerHTML=`Short call: collect ${money(premiumPaid)}, BE=$${be.toFixed(2)}, max gain ${money(premiumPaid)} (unlimited loss).`;
+  else c.innerHTML=`Short put: collect ${money(premiumPaid)}, BE=$${be.toFixed(2)}, max gain ${money(premiumPaid)}.`;
+}
+pUpdatePlayground();
+
+/* ========= Pro Surface heatmap ========= */
+const sf={type:'call',K:100,v:0.30,r:0.04,metric:'price'};
+function sfBind(id,key,fmt,transform){
+  const el=$('#'+id), lbl=$('#'+id+'_v');
+  const upd=()=>{ sf[key]=transform?transform(el.value):+el.value; lbl.textContent=fmt(sf[key]); updateSurface(); };
+  el.addEventListener('input',upd);
+}
+$('#sf_type').addEventListener('change',e=>{sf.type=e.target.value;updateSurface();});
+$('#sf_metric').addEventListener('change',e=>{sf.metric=e.target.value;updateSurface();});
+sfBind('sf_K','K',v=>'$'+v);
+sfBind('sf_v','v',v=>(v*100).toFixed(0)+'%',v=>+v);
+sfBind('sf_r','r',v=>(v*100).toFixed(1)+'%',v=>+v);
+function updateSurface(){
+  const svg=$('#sf_heat');
+  if(!svg)return;
+  const W=460,H=280,padL=44,padR=14,padT=14,padB=30;
+  const iw=W-padL-padR,ih=H-padT-padB;
+  const cols=30,rows=20;
+  const xMin=60,xMax=160,tMin=1,tMax=120;
+  const cellW=iw/cols,cellH=ih/rows;
+  let vals=[];let lo=Infinity,hi=-Infinity;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const S=xMin+(xMax-xMin)*c/(cols-1);
+      const t=tMax-(tMax-tMin)*r/(rows-1);
+      const v=bs(sf.type,S,sf.K,t,sf.v,sf.r);
+      const val=v[sf.metric];
+      vals.push(val);
+      if(val<lo)lo=val; if(val>hi)hi=val;
+    }
+  }
+  const range=hi-lo||1;
+  const colorAt=v=>{const f=(v-lo)/range;const stops=[[31,37,48],[188,140,255],[210,153,34],[63,185,80]];const seg=f*(stops.length-1);const i=Math.floor(seg);const frac=seg-i;const a=stops[Math.min(i,stops.length-1)],b=stops[Math.min(i+1,stops.length-1)];const rr=Math.round(a[0]+(b[0]-a[0])*frac);const gg=Math.round(a[1]+(b[1]-a[1])*frac);const bb=Math.round(a[2]+(b[2]-a[2])*frac);return `rgb(${rr},${gg},${bb})`;};
+  let parts=[];
+  vals.forEach((v,i)=>{const r=Math.floor(i/cols),c=i%cols;const x=padL+c*cellW;const y=padT+r*cellH;parts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cellW+0.6).toFixed(1)}" height="${(cellH+0.6).toFixed(1)}" fill="${colorAt(v)}"/>`);});
+  const kFrac=(sf.K-xMin)/(xMax-xMin);
+  if(kFrac>=0&&kFrac<=1){const px=padL+kFrac*iw;parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#fff" stroke-width="1" stroke-dasharray="2 2" opacity="0.7"/>`);parts.push(`<text x="${px+3}" y="${padT+10}" fill="#fff" font-size="9">K=${sf.K}</text>`);}
+  [60,80,100,120,140,160].forEach(x=>{const px=padL+(x-xMin)/(xMax-xMin)*iw;parts.push(`<text x="${px}" y="${H-padB+12}" text-anchor="middle" fill="#8b949e" font-size="9">$${x}</text>`);});
+  [120,90,60,30,1].forEach(t=>{const py=padT+(tMax-t)/(tMax-tMin)*ih;parts.push(`<text x="${padL-4}" y="${py+3}" text-anchor="end" fill="#8b949e" font-size="9">${t}d</text>`);});
+  parts.push(`<text x="${padL}" y="${H-4}" fill="#8b949e" font-size="10">Spot →</text>`);
+  parts.push(`<text x="6" y="${padT+10}" fill="#8b949e" font-size="10" transform="rotate(-90 6 ${padT+10})">↑ Days to exp</text>`);
+  svg.innerHTML=parts.join('');
+  $('#sf_lo').textContent=lo.toFixed(sf.metric==='gamma'?4:2);
+  $('#sf_hi').textContent=hi.toFixed(sf.metric==='gamma'?4:2);
+  const c=$('#sf_callout');
+  const descs={
+    price:'Price surface: highest along the ITM side, with time value visible as the "lift" near ATM and longer expirations.',
+    delta:'Delta: transitions from ~0 (OTM) to ~1 (ITM) for calls. Sharpest gradient near ATM and short expiration — that\'s where gamma peaks.',
+    gamma:'Gamma peaks at-the-money with short expiration. This is the riskiest spot — small spot moves cause large delta changes.',
+    theta:'Theta (per day): most negative ATM near expiration. The dark zone concentrates at short duration ATM.',
+    vega:'Vega: highest ATM with long expiration. Long-dated options are most sensitive to volatility changes.',
+  };
+  c.innerHTML=descs[sf.metric];
+}
+updateSurface();
+
+/* ========= Pro Monte Carlo ========= */
+const sim={type:'call',K:100,S0:100,v:0.30,t:45,mu:0.0,n:60,paid:3.50};
+function simBind(id,key,fmt,transform){
+  const el=$('#'+id), lbl=$('#'+id+'_v');
+  const upd=()=>{ sim[key]=transform?transform(el.value):+el.value; lbl.textContent=fmt(sim[key]); };
+  el.addEventListener('input',upd);
+}
+$('#sim_type').addEventListener('change',e=>{sim.type=e.target.value;});
+simBind('sim_K','K',v=>'$'+v);
+simBind('sim_S0','S0',v=>'$'+v);
+simBind('sim_v','v',v=>(v*100).toFixed(0)+'%',v=>+v);
+simBind('sim_t','t',v=>v+'');
+simBind('sim_mu','mu',v=>(v*100).toFixed(0)+'%',v=>+v);
+simBind('sim_n','n',v=>v+'');
+$('#sim_paid').addEventListener('input',e=>{sim.paid=+e.target.value;});
+$('#sim_run').addEventListener('click',runMonteCarlo);
+$('#sim_clear').addEventListener('click',()=>{
+  $('#sim_paths').innerHTML='';$('#sim_dist').innerHTML='';
+  ['sim_avgpay','sim_avgpnl','sim_pct','sim_range'].forEach(id=>$('#'+id).textContent='—');
+});
+function runMonteCarlo(){
+  const paths=[],finalSpots=[];
+  for(let p=0;p<sim.n;p++){
+    let S=sim.S0;const path=[S];
+    for(let d=0;d<sim.t;d++){const dt=1/365;S=S*Math.exp((sim.mu-0.5*sim.v*sim.v)*dt+sim.v*Math.sqrt(dt)*gauss());path.push(S);}
+    paths.push(path);finalSpots.push(S);
+  }
+  const payoffs=finalSpots.map(S=>intrinsic(sim.type,S,sim.K));
+  const pnls=payoffs.map(p=>p-sim.paid);
+  const avgPay=payoffs.reduce((a,b)=>a+b,0)/payoffs.length;
+  const avgPnl=pnls.reduce((a,b)=>a+b,0)/pnls.length;
+  const profitable=pnls.filter(p=>p>0).length;
+  const pct=profitable/pnls.length*100;
+  const maxPay=Math.max(...payoffs),minPay=Math.min(...payoffs);
+  $('#sim_avgpay').textContent=money(avgPay);
+  $('#sim_avgpnl').textContent=money(avgPnl,true);
+  $('#sim_avgpnl').className='v '+(avgPnl>=0?'pos':'neg');
+  $('#sim_pct').textContent=pct.toFixed(0)+'%';
+  $('#sim_pct').className='v '+(pct>=50?'pos':'neg');
+  $('#sim_range').textContent=`${money(maxPay)} / ${money(minPay)}`;
+  drawPaths(paths);
+  drawDist(payoffs,sim.paid);
+}
+function drawPaths(paths){
+  const svg=$('#sim_paths');
+  const W=460,H=220,padL=40,padR=14,padT=12,padB=24;
+  const iw=W-padL-padR,ih=H-padT-padB;
+  let sMin=Infinity,sMax=-Infinity;
+  paths.forEach(p=>p.forEach(v=>{if(v<sMin)sMin=v;if(v>sMax)sMax=v;}));
+  const pad=(sMax-sMin)*0.05;sMin-=pad;sMax+=pad;
+  const xPx=i=>padL+(i/sim.t)*iw;
+  const sY=v=>padT+(sMax-v)/(sMax-sMin)*ih;
+  let parts=[];
+  niceTicks(sMin,sMax,4).forEach(v=>{const py=sY(v);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="#21262d"/>`);parts.push(`<text x="${padL-5}" y="${py+3}" text-anchor="end" fill="#8b949e" font-size="9">${formatTick(v)}</text>`);});
+  const kY=sY(sim.K);
+  parts.push(`<line x1="${padL}" y1="${kY}" x2="${W-padR}" y2="${kY}" stroke="#bc8cff" stroke-dasharray="3 3"/>`);
+  parts.push(`<text x="${W-padR-2}" y="${kY-3}" text-anchor="end" fill="#bc8cff" font-size="9">K=$${sim.K}</text>`);
+  paths.forEach(p=>{let d='';p.forEach((v,i)=>{d+=(i===0?'M':'L')+xPx(i).toFixed(1)+' '+sY(v).toFixed(1)+' ';});const final=intrinsic(sim.type,p[p.length-1],sim.K)-sim.paid;const color=final>=0?'rgba(63,185,80,0.4)':'rgba(248,81,73,0.4)';parts.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="1"/>`);});
+  parts.push(`<text x="${padL+4}" y="${padT+10}" fill="#3fb950" font-size="9">— profitable paths</text>`);
+  parts.push(`<text x="${padL+130}" y="${padT+10}" fill="#f85149" font-size="9">— losing paths</text>`);
+  svg.innerHTML=parts.join('');
+}
+function drawDist(payoffs,paid){
+  const svg=$('#sim_dist');
+  const W=460,H=160,padL=40,padR=14,padT=10,padB=24;
+  const iw=W-padL-padR,ih=H-padT-padB;
+  const lo=0,hi=Math.max(...payoffs,paid*1.5);
+  const bins=20;const binW=(hi-lo)/bins;
+  const counts=new Array(bins).fill(0);
+  payoffs.forEach(p=>{let b=Math.floor((p-lo)/binW);if(b<0)b=0;if(b>=bins)b=bins-1;counts[b]++;});
+  const maxC=Math.max(...counts)||1;
+  const xPx=b=>padL+(b/bins)*iw;
+  const yPx=c=>padT+ih-(c/maxC)*ih;
+  let parts=[];
+  niceTicks(lo,hi,5).forEach(v=>{const px=padL+((v-lo)/(hi-lo))*iw;parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#21262d"/>`);parts.push(`<text x="${px}" y="${H-padB+12}" text-anchor="middle" fill="#8b949e" font-size="9">${formatTick(v)}</text>`);});
+  const paidX=padL+((paid-lo)/(hi-lo))*iw;
+  if(paid<=hi){parts.push(`<line x1="${paidX}" y1="${padT}" x2="${paidX}" y2="${H-padB}" stroke="#d29922" stroke-width="1.5"/>`);parts.push(`<text x="${paidX+3}" y="${padT+9}" fill="#d29922" font-size="9">paid=${money(paid)}</text>`);}
+  const sorted=[...payoffs].sort((a,b)=>a-b);
+  const median=sorted[Math.floor(sorted.length/2)];
+  const medX=padL+((median-lo)/(hi-lo))*iw;
+  if(median<=hi){parts.push(`<line x1="${medX}" y1="${padT}" x2="${medX}" y2="${H-padB}" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="3 3"/>`);parts.push(`<text x="${medX+3}" y="${padT+20}" fill="#58a6ff" font-size="9">median=${money(median)}</text>`);}
+  counts.forEach((c,b)=>{const x=xPx(b);const y=yPx(c);const w=iw/bins-1;const binLo=lo+b*binW;const color=binLo>=paid?'rgba(63,185,80,0.6)':'rgba(248,81,73,0.6)';parts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(H-padB-y).toFixed(1)}" fill="${color}"/>`);});
+  parts.push(`<text x="${padL}" y="${H-4}" fill="#8b949e" font-size="9">Payoff at expiration →</text>`);
+  svg.innerHTML=parts.join('');
+}
+
+/* ========= Pro Strategies ========= */
+const strat={legs:[],S:100,v:0.25,t:30};
+const PRESETS={
+  long_call:[{type:'call',pos:'long',K:100,qty:1}],
+  long_put:[{type:'put',pos:'long',K:100,qty:1}],
+  covered_call:[{type:'call',pos:'short',K:105,qty:1}],
+  cash_secured_put:[{type:'put',pos:'short',K:95,qty:1}],
+  bull_call_spread:[{type:'call',pos:'long',K:95,qty:1},{type:'call',pos:'short',K:110,qty:1}],
+  bear_put_spread:[{type:'put',pos:'long',K:105,qty:1},{type:'put',pos:'short',K:90,qty:1}],
+  iron_condor:[{type:'put',pos:'long',K:85,qty:1},{type:'put',pos:'short',K:90,qty:1},{type:'call',pos:'short',K:110,qty:1},{type:'call',pos:'long',K:115,qty:1}],
+  straddle:[{type:'call',pos:'long',K:100,qty:1},{type:'put',pos:'long',K:100,qty:1}],
+  strangle:[{type:'call',pos:'long',K:110,qty:1},{type:'put',pos:'long',K:90,qty:1}],
+  butterfly:[{type:'call',pos:'long',K:90,qty:1},{type:'call',pos:'short',K:100,qty:2},{type:'call',pos:'long',K:110,qty:1}],
+};
+function strBind(id,key,fmt,transform){
+  const el=$('#'+id), lbl=$('#'+id+'_v');
+  const upd=()=>{ strat[key]=transform?transform(el.value):+el.value; lbl.textContent=fmt(strat[key]); updateStrategy(); };
+  el.addEventListener('input',upd);
+}
+strBind('str_S','S',v=>'$'+v);
+strBind('str_v','v',v=>(v*100).toFixed(0)+'%',v=>+v);
+strBind('str_t','t',v=>v+'');
+$('#str_load').addEventListener('click',()=>{const p=$('#str_preset').value;if(!p)return;strat.legs=PRESETS[p].map(l=>({...l}));renderLegs();updateStrategy();});
+$('#str_clear').addEventListener('click',()=>{strat.legs=[];renderLegs();updateStrategy();});
+$('#str_add').addEventListener('click',()=>{strat.legs.push({type:$('#str_add_type').value,pos:$('#str_add_pos').value,K:+$('#str_add_K').value,qty:+$('#str_add_qty').value||1});renderLegs();updateStrategy();});
+function renderLegs(){
+  const tb=$('#str_legs');
+  tb.innerHTML=strat.legs.map((l,i)=>`<tr><td>${l.type.toUpperCase()}</td><td>${l.pos}</td><td>$${l.K}</td><td>${l.qty}</td><td><button class="ghost" data-rm="${i}" style="padding:2px 7px;font-size:10px">×</button></td></tr>`).join('');
+  tb.querySelectorAll('button[data-rm]').forEach(b=>{b.addEventListener('click',()=>{strat.legs.splice(+b.dataset.rm,1);renderLegs();updateStrategy();});});
+}
+function strategyPayoff(SatExp){
+  let costToday=0,pnl=0;
+  for(const l of strat.legs){
+    const v0=bs(l.type,strat.S,l.K,strat.t,strat.v,0.04).price;
+    const sign=l.pos==='long'?1:-1;
+    costToday+=sign*v0*l.qty;
+    const payoff=intrinsic(l.type,SatExp,l.K);
+    pnl+=sign*(payoff-v0)*l.qty;
+  }
+  return {pnl,costToday};
+}
+function strategyTodayPnl(S){
+  let p=0;
+  for(const l of strat.legs){
+    const v=bs(l.type,S,l.K,strat.t,strat.v,0.04).price*l.qty;
+    const sign=l.pos==='long'?1:-1;
+    const v0=bs(l.type,strat.S,l.K,strat.t,strat.v,0.04).price*l.qty;
+    p+=sign*(v-v0);
+  }
+  return p;
+}
+function updateStrategy(){
+  if(!strat.legs.length){
+    $('#str_payoff').innerHTML='';
+    ['str_cost','str_maxloss','str_maxgain','str_be'].forEach(id=>$('#'+id).textContent='—');
+    $('#str_callout').innerHTML='Load a preset or add legs.';
+    return;
+  }
+  const fExp=S=>strategyPayoff(S).pnl;
+  const fToday=S=>strategyTodayPnl(S);
+  let minP=Infinity,maxP=-Infinity;const BEs=[];
+  let prev=fExp(50);
+  for(let S=50;S<=200;S+=0.5){
+    const y=fExp(S);
+    if(y<minP)minP=y; if(y>maxP)maxP=y;
+    if((prev<0&&y>=0)||(prev>0&&y<=0))BEs.push(S);
+    prev=y;
+  }
+  const yMax200=fExp(200),yMin50=fExp(50);
+  if(yMax200>maxP)maxP=yMax200; if(yMin50>maxP)maxP=yMin50;
+  const cost=strategyPayoff(strat.S).costToday;
+  $('#str_cost').textContent=money(cost);
+  $('#str_cost').className='v '+(cost>=0?'neg':'pos');
+  const slopeAt200=fExp(200)-fExp(199),slopeAt50=fExp(50)-fExp(51);
+  $('#str_maxloss').textContent=(slopeAt50<-0.1||slopeAt200<-0.1)?'Unbounded':money(minP);
+  $('#str_maxloss').className='v '+(minP>=0?'pos':'neg');
+  $('#str_maxgain').textContent=(slopeAt200>0.1||slopeAt50>0.1)?'Unbounded':money(maxP);
+  $('#str_maxgain').className='v '+(maxP>=0?'pos':'neg');
+  $('#str_be').textContent=BEs.length?BEs.map(b=>'$'+b.toFixed(1)).join(', '):'None';
+  const xMin=60,xMax=160;
+  drawPayoff({id:'str_payoff',xMin,xMax,fExp,fToday,fillExp:true,spotMarker:strat.S,breakevens:BEs});
+  const preset=$('#str_preset').value||'custom';
+  const desc={
+    long_call:'Long call: bullish, defined risk.',
+    long_put:'Long put: bearish, defined risk.',
+    covered_call:'Covered call: own shares + sell call. Income, capped upside.',
+    cash_secured_put:'Cash-secured put: willing to buy at strike.',
+    bull_call_spread:'Bull call spread: cheaper than naked long call, capped profit.',
+    bear_put_spread:'Bear put spread: bearish, defined risk.',
+    iron_condor:'Iron condor: neutral, range-bound profit, defined risk both sides.',
+    straddle:'Long straddle: big move either direction.',
+    strangle:'Long strangle: like straddle, cheaper, needs bigger move.',
+    butterfly:'Long butterfly: bet on pinning a specific strike at expiration.',
+  }[preset]||'Custom multi-leg position.';
+  $('#str_callout').innerHTML=desc;
+}
+renderLegs(); updateStrategy();
+
+/* ========= Glossary ========= */
+const GLOSS=[
+  ['Call','Right to BUY 100 shares at the strike, on or before expiration.'],
+  ['Put','Right to SELL 100 shares at the strike, on or before expiration.'],
+  ['Strike (K)','Pre-agreed price at which an option can be exercised.'],
+  ['Expiration','Date the option ceases to exist.'],
+  ['Premium','Price of an option. = intrinsic + time value.'],
+  ['Intrinsic value','max(S−K,0) for calls, max(K−S,0) for puts.'],
+  ['Time value','Premium above intrinsic value, reflecting time and vol.'],
+  ['ITM','In-the-money. Has intrinsic value.'],
+  ['ATM','At-the-money. Spot ≈ strike.'],
+  ['OTM','Out-of-the-money. No intrinsic value.'],
+  ['Long','Bought the option (paid premium).'],
+  ['Short / Writer','Sold the option (collected premium). Obligated if exercised.'],
+  ['Breakeven','Spot at expiration where P&L = 0. Long call: K+premium.'],
+  ['Payoff diagram','P&L vs spot at expiration.'],
+  ['Delta (Δ)','dP/dS. Calls: 0–1. Puts: -1–0. Approximates ITM probability.'],
+  ['Gamma (Γ)','dΔ/dS. Peaks ATM, near expiration.'],
+  ['Theta (Θ)','dP/dt. Negative for longs.'],
+  ['Vega (ν)','dP/dσ. Long options are long vega.'],
+  ['Rho (ρ)','dP/dr. Usually small.'],
+  ['Implied volatility (IV)','Volatility input that makes BS price = market price.'],
+  ['Vol crush','Sharp IV drop after an event resolves.'],
+  ['Black-Scholes','Standard European option pricing model. Inputs: S,K,T,σ,r.'],
+  ['Covered call','Own shares + sell call. Income strategy.'],
+  ['Cash-secured put','Sell put, hold cash to buy at strike if assigned.'],
+  ['Bull call spread','Long lower-strike call + short higher-strike call.'],
+  ['Bear put spread','Long higher-strike put + short lower-strike put.'],
+  ['Iron condor','Put spread + call spread, both OTM. Neutral, defined risk.'],
+  ['Straddle','Long ATM call + ATM put at same strike. Big move either way.'],
+  ['Strangle','Long OTM call + OTM put. Like straddle, cheaper, bigger move needed.'],
+  ['Butterfly','Long call (lower K) + short 2 calls (mid K) + long call (higher K). Bet on pinning mid strike.'],
+  ['Exercise','Invoke right to buy/sell at strike.'],
+  ['Assignment','Short side of an exercised option; must fulfill.'],
+  ['Monte Carlo','Simulate many random price paths to estimate option value / distribution of outcomes.'],
+  ['Volatility surface','IV plotted across strikes and expirations.'],
+];
+function renderGloss(filter=''){
+  const body=$('#gloss_body');
+  const f=filter.toLowerCase();
+  const items=GLOSS.filter(([k,v])=>k.toLowerCase().includes(f)||v.toLowerCase().includes(f));
+  body.innerHTML=items.map(([k,v])=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b style="font-size:13px">${k}</b><div style="font-size:12px;color:var(--dim);margin-top:2px">${v}</div></div>`).join('')||'<p class="sub">No matches.</p>';
+}
+renderGloss('');
+$('#gloss_search').addEventListener('input',e=>renderGloss(e.target.value));
+</script>
+</body>
+</html>
