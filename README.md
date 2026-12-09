@@ -4,7 +4,7 @@ An interactive, browser-based playground for learning how options work — built
 
 **Two modes inside one app:**
 
-- **Normal** (beginner) — 4 lessons, preset buttons (📈 Long Call / 📉 Long Put / ✍️ Short Call / 🛡️ Cash-Secured Put), payoff diagrams, day-by-day simulator.
+- **Basic** (beginner) — 4 lessons, preset buttons (📈 Long Call / 📉 Long Put / ✍️ Short Call / 🛡️ Cash-Secured Put), payoff diagrams, day-by-day simulator with early-sell feature.
 - **Pro** (advanced) — 6 lessons including Greeks, full Greeks dashboard (Δ/Γ/Θ/ν/ρ), surface heatmaps across spot × time-to-expiration, 60-path Monte Carlo with payoff distribution, 10-preset strategy builder (iron condor, butterfly, straddle, strangle, spreads), glossary.
 
 ## Try it
@@ -27,7 +27,7 @@ cd options-playground
 - Put-call parity verified to 15 decimals
 - Edge-case safe: handles `t=0`, `σ=0`, `S=0`, deep ITM/OTM without NaN
 
-### Normal mode
+### Basic mode
 - **4 lessons** — What is an option / Anatomy / Payoff diagrams / Time & volatility
 - **Preset buttons** for the four basic positions (long/short call/put)
 - **Sliders** for strike, spot, volatility, days to expiration

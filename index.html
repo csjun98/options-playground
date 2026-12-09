@@ -36,7 +36,7 @@
   .grid.cols-3{grid-template-columns:repeat(3,1fr)}
   .grid.cols-4{grid-template-columns:repeat(4,1fr)}
   @media(max-width:880px){.grid.cols-2,.grid.cols-3,.grid.cols-4{grid-template-columns:1fr}}
-  /* Top-level mode tabs (Normal / Pro) */
+  /* Top-level mode tabs (Basic / Pro) */
   .mode-tabs{display:flex;gap:0;margin-bottom:0;border-bottom:1px solid var(--line)}
   .mode-tabs button{background:transparent;border:none;border-bottom:2px solid transparent;border-radius:0;padding:10px 18px;color:var(--dim);font-size:16px;font-weight:500}
   .mode-tabs button.active{color:var(--ink);border-bottom-color:var(--acc)}
@@ -62,7 +62,7 @@
   .greek .k{font-size:11px;color:var(--dim)} .greek .v{font-size:15px;font-variant-numeric:tabular-nums;margin-top:2px}
   .greek .desc{font-size:10px;color:var(--dim);margin-top:2px;line-height:1.3}
   select,input[type=number]{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 8px;font:inherit}
-  svg{display:block;width:100%;height:auto}
+  svg{display:block;width:100%;height:auto;overflow:hidden}
   .legend{font-size:12px;color:var(--dim);display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
   .legend span{display:inline-flex;align-items:center;gap:6px}
   .legend i{width:12px;height:2px;display:inline-block}
@@ -74,6 +74,19 @@
   .quiz button.correct{background:var(--green);color:#04110a;border-color:transparent}
   .quiz button.wrong{background:var(--red);color:#fff;border-color:transparent}
   .quiz .explain{margin-top:8px;font-size:13px;color:var(--dim);display:none;padding-top:8px;border-top:1px solid var(--line)}
+  /* Quiz carousel: one question at a time, fade between them */
+  .quiz-carousel{margin-top:14px;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+  .quiz-stage{position:relative;min-height:130px;transition:height 300ms ease}
+  .quiz-slide{opacity:0;transform:translateY(6px);transition:opacity 360ms ease,transform 360ms ease;pointer-events:none;position:absolute;left:0;right:0;top:0}
+  .quiz-slide.active{opacity:1;transform:translateY(0);pointer-events:auto;position:relative}
+  .quiz-slide.fading-out{opacity:0;transform:translateY(-6px)}
+  .quiz-progress{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:12px;color:var(--dim)}
+  .quiz-dots{display:flex;gap:5px}
+  .quiz-dot{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background 200ms}
+  .quiz-dot.done{background:var(--acc)}
+  .quiz-dot.current{background:var(--acc);transform:scale(1.4)}
+  .quiz-next-hint{color:var(--dim);font-size:11px;opacity:0;transition:opacity 300ms}
+  .quiz-next-hint.show{opacity:1}
   .preset-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
   .preset-grid button{padding:10px;font-size:14px;text-align:left}
   .preset-grid button .pn{font-weight:600;color:var(--ink)}
@@ -94,10 +107,10 @@
 <div class="wrap">
 
 <h1>Options Playground</h1>
-<p class="sub">Learn how options work by dragging sliders, watching payoff curves, and simulating time passing. Start in Normal mode; switch to Pro for Greeks, surfaces, and Monte Carlo.</p>
+<p class="sub">Learn how options work by dragging sliders, watching payoff curves, and simulating time passing. Start in Basic mode; switch to Pro for Greeks, surfaces, and Monte Carlo.</p>
 
 <div class="mode-tabs" id="modeTabs">
-  <button data-mode="normal" class="active">Normal <span class="badge">beginner</span></button>
+  <button data-mode="normal" class="active">Basic <span class="badge">beginner</span></button>
   <button data-mode="pro">Pro <span class="badge">advanced</span></button>
 </div>
 
@@ -192,7 +205,9 @@
           <button id="nsim_step">Step 1 day</button>
           <button id="nsim_run" class="primary">▶ Run</button>
           <button id="nsim_pause" class="ghost">⏸ Pause</button>
+          <button id="nsim_sell" class="ghost" style="border-color:var(--yellow);color:var(--yellow)">💰 Sell now</button>
         </div>
+        <p class="sub" style="margin-top:8px">Hold to expiration OR click <b style="color:var(--yellow)">Sell now</b> to close the position early at the current option value — that's how most options traders actually take profit or cut losses, instead of waiting for expiry.</p>
       </div>
       <div class="card">
         <h2 style="margin-top:0">Result</h2>
@@ -201,7 +216,13 @@
           <div class="stat"><div class="k">Day</div><div class="v" id="nsim_day">0</div></div>
           <div class="stat"><div class="k">Spot</div><div class="v" id="nsim_spot">—</div></div>
           <div class="stat"><div class="k">Option value</div><div class="v" id="nsim_optval">—</div></div>
-          <div class="stat"><div class="k">P&amp;L</div><div class="v" id="nsim_pnl">—</div></div>
+          <div class="stat"><div class="k" id="nsim_pnl_label">P&amp;L (open)</div><div class="v" id="nsim_pnl">—</div></div>
+        </div>
+        <div class="stats" id="nsim_sale_row" style="display:none;margin-top:8px">
+          <div class="stat"><div class="k">Sold at (day)</div><div class="v" id="nsim_sale_day">—</div></div>
+          <div class="stat"><div class="k">Sale price</div><div class="v" id="nsim_sale_price">—</div></div>
+          <div class="stat"><div class="k">Realized P&amp;L</div><div class="v" id="nsim_realized">—</div></div>
+          <div class="stat"><div class="k">If held to here</div><div class="v" id="nsim_vs_hold">—</div></div>
         </div>
         <div id="nsim_msg" class="callout" style="display:none"></div>
       </div>
@@ -527,7 +548,7 @@ if (typeof bs !== 'function') {
   window.formatTick = function(y){if(Math.abs(y)>=1000)return(y/1000).toFixed(1)+'k';if(Math.abs(y)>=10)return Math.round(y).toString();return y.toFixed(1);};
 }
 
-/* ========= Mode switching (Normal / Pro) ========= */
+/* ========= Mode switching (Basic / Pro) ========= */
 const modeTabs = document.querySelectorAll('#modeTabs button');
 modeTabs.forEach(b=>{
   b.addEventListener('click', ()=>{
@@ -567,7 +588,7 @@ bindSubTabs('proTabs');
 /* ========= Lessons ========= */
 function quiz(q, opts, correctIdx, explain){
   const id = 'q'+Math.random().toString(36).slice(2,8);
-  let html = `<div class="quiz" data-id="${id}" data-correct="${correctIdx}"><div class="q">${q}</div>`;
+  let html = `<div class="quiz quiz-slide" data-id="${id}" data-correct="${correctIdx}"><div class="q">${q}</div>`;
   opts.forEach((o,i)=>{ html += `<button data-i="${i}">${o}</button>`; });
   html += `<div class="explain">${explain}</div></div>`;
   return html;
@@ -582,15 +603,49 @@ const NORMAL_LESSONS = [
       <li><b>Put</b> 📉 — the right to <b>sell</b> at the strike. You want the stock to go <span style="color:var(--red)">down</span>.</li>
     </ul>
     <div class="callout">Key idea: it's <b>optional</b> for the buyer. Worst case is losing the premium you paid.</div>
-    <h3>Two sides to every trade</h3>
+    <h3>The four basic positions</h3>
+    <p>Every option trade is one of four combinations — long or short, call or put:</p>
     <div class="grid cols-2">
-      <div class="card"><h3 style="margin-top:0">Long call (buyer)</h3><p>Pay premium, profit if stock rises. Loss capped at premium, profit unlimited.</p></div>
-      <div class="card"><h3 style="margin-top:0">Short call (writer)</h3><p>Collect premium, lose if stock rises. Profit capped at premium, loss unlimited.</p></div>
+      <div class="card">
+        <h3 style="margin-top:0">📈 Long Call (buy a call)</h3>
+        <p>Pay premium. Profit if stock rises. <b>Loss capped at premium</b>, profit unlimited.</p>
+        <p class="sub">Bullish — "I think it goes up."</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">📉 Long Put (buy a put)</h3>
+        <p>Pay premium. Profit if stock falls. <b>Loss capped at premium</b>, profit large down to zero.</p>
+        <p class="sub">Bearish — "I think it goes down" (or hedging shares you own).</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">✍️ Short Call (sell a call)</h3>
+        <p>Collect premium. Profit if stock stays flat or falls. <b>Profit capped at premium</b>, loss unlimited.</p>
+        <p class="sub">Neutral-to-bearish — "I don't think it goes up." Often done covered (against shares you own).</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">🛡️ Short Put (sell a put)</h3>
+        <p>Collect premium. Profit if stock stays flat or rises. <b>Profit capped at premium</b>, large loss if stock crashes.</p>
+        <p class="sub">Neutral-to-bullish — "I'd happily buy at this strike." (Cash-secured put.)</p>
+      </div>
     </div>
-    <p>Try the <span class="pill">Playground</span> tab: click <b>Long Call</b>, then drag Spot above and below the Strike.</p>
+    <p>Try the <span class="pill">Playground</span> tab: click each preset and drag Spot above and below the Strike to see how the four shapes differ.</p>
     ${quiz('A call option gives the buyer the right to:',
       ['Buy shares at the strike price','Sell shares at the strike price','Receive dividends','Short the stock'],
       0, 'A call = right to BUY. A put = right to SELL.')}
+    ${quiz('A put option gives the buyer the right to:',
+      ['Sell shares at the strike price','Buy shares at the strike price','Receive dividends','Borrow shares'],
+      0, 'A put = right to SELL at the strike. You want the stock to go DOWN.')}
+    ${quiz('You buy a $100-strike CALL for $3. At expiration the stock is $108. Your P&L per share?',
+      ['+$5','-$3','+$8','+$3'],
+      0, 'Payoff = max(S−K,0) = max(108−100,0) = $8. You paid $3 premium, so net = $8 − $3 = +$5.')}
+    ${quiz('You buy a $100-strike PUT for $3. At expiration the stock is $95. Your P&L per share?',
+      ['+$2','-$3','+$5','-$5'],
+      0, 'Put payoff = max(K−S,0) = max(100−95,0) = $5. Net = $5 − $3 premium = +$2.')}
+    ${quiz('You SELL a $100-strike call for $3. Stock ends at $105. Your P&L?',
+      ['-$2','+$3','-$5','+$2'],
+      0, 'Buyer exercises (S>K): payoff to buyer = max(105−100,0) = $5. You collected $3 premium, so net = $3 − $5 = -$2. Short calls lose when the stock rises past strike + premium ($103 here).')}
+    ${quiz('A stock is at $100. You think it will stay flat for a month. Which position collects premium?',
+      ['Short call or short put','Long call','Long put','Buy shares'],
+      0, 'Selling options collects premium. If the stock stays flat, the option expires worthless and you keep the premium. (But each short has different risk — short calls are unlimited risk.)')}
   `},
   { nav:'2. Anatomy', body:`
     <h2>The parts of an option</h2>
@@ -612,6 +667,18 @@ const NORMAL_LESSONS = [
     ${quiz('A call with strike $50. Stock is $42. What is the intrinsic value?',
       ['$8','$0','-$8','$42'], 1,
       'call intrinsic = max(S−K,0) = max(42−50,0) = 0. OTM calls have zero intrinsic value.')}
+    ${quiz('A PUT with strike $80. Stock is $95. Intrinsic value?',
+      ['$15','$0','-$15','$95'],
+      1, 'put intrinsic = max(K−S,0) = max(80−95,0) = 0. OTM puts have zero intrinsic value.')}
+    ${quiz('A call with strike $100 is trading at $6. Stock is $104. What is the time value?',
+      ['$2','$4','$6','$10'],
+      0, 'Intrinsic = max(104−100,0) = $4. Time value = premium − intrinsic = $6 − $4 = $2.')}
+    ${quiz('Stock is $90. Which of these calls is ITM?',
+      ['Strike $80','Strike $90','Strike $100','Strike $110'],
+      0, 'A call is ITM when S > K. S=$90 → only strike $80 is ITM (90>80). Strike $90 is ATM, $100 and $110 are OTM.')}
+    ${quiz('An OTM option at expiration is worth:',
+      ['Its intrinsic value (zero)','$1','The premium paid','The strike price'],
+      0, 'OTM = no intrinsic value. At expiration, time value = 0 (no time left). So the option is worth $0 and expires worthless.')}
   `},
   { nav:'3. Payoff diagrams', body:`
     <h2>Payoff diagrams — the hockey stick</h2>
@@ -628,6 +695,18 @@ const NORMAL_LESSONS = [
     ${quiz('You buy a $100-strike call for $4. What is your breakeven stock price?',
       ['$96','$100','$104','$108'], 2,
       'BE = strike + premium = 100 + 4 = 104. Stock must close above $104 to profit.')}
+    ${quiz('You buy a $50-strike put for $2. Breakeven at expiration?',
+      ['$48','$50','$52','$54'],
+      0, 'Put breakeven = strike − premium = 50 − 2 = $48. Stock must close below $48 to profit.')}
+    ${quiz('On a long call payoff diagram, the line to the LEFT of the strike is:',
+      ['Flat at −premium','Rising 1-for-1 with stock','Flat at $0','Rising from premium'],
+      0, 'Below the strike, the call is worthless at expiration. You just lose the premium paid → flat line at −premium.')}
+    ${quiz('You bought a $100 call for $5. At expiration, stock is $100. Your P&L?',
+      ['-$5','$0','+$5','+$100'],
+      0, 'ATM at expiration → payoff = max(100−100,0) = $0. You paid $5 premium → net −$5. Max loss.')}
+    ${quiz('A short put payoff diagram looks like:',
+      ['Flat at +premium above K, falling 1-for-1 below K','Flat at -premium below K, rising above K','Hockey stick rising above K','V-shape centered at K'],
+      0, 'Short put: you collected premium. Above strike → keep premium (flat). Below strike → assigned, must buy at K above market → loses 1-for-1 as stock drops.')}
   `},
   { nav:'4. Time & volatility', body:`
     <h2>Time decay &amp; volatility</h2>
@@ -645,6 +724,18 @@ const NORMAL_LESSONS = [
     ${quiz('Right after an earnings report, implied volatility typically:',
       ['Spikes higher','Collapses','Unchanged','Doubles permanently'], 1,
       '"Vol crush" — uncertainty resolves, IV drops sharply. Option prices fall even if the stock barely moved.')}
+    ${quiz('Time decay (theta) is most severe in which part of an option\'s life?',
+      ['The last ~30 days before expiration','The first week','Evenly across the whole life','Only on the expiration day'],
+      0, 'Theta accelerates as expiration approaches. ATM options lose the most value per day in the final weeks.')}
+    ${quiz('All else equal, a higher volatility stock has:',
+      ['Cheaper options','More expensive options','Same-priced options','No options available'],
+      1, 'Higher vol = bigger expected moves = higher probability of finishing ITM = more valuable option (for both calls and puts).')}
+    ${quiz('You hold a long call. The stock hasn\'t moved but 20 days have passed. Your option is probably:',
+      ['Worth less than before','Worth more','Same price','Worth zero'],
+      0, 'Time decay (theta) erodes value every day even if the stock is flat. Long options bleed time value.')}
+    ${quiz('Two identical calls, same stock/strike/day. One has IV=20%, other IV=40%. Which is pricier?',
+      ['The 40% IV one','The 20% IV one','Same price','Depends on the stock'],
+      0, 'Vega is positive for long options: higher IV = higher premium. The 40% IV call costs more because bigger expected moves mean higher chance of finishing ITM.')}
   `}
 ];
 
@@ -657,6 +748,15 @@ const PRO_LESSONS = [
     ${quiz('A call option gives the buyer the right to:',
       ['Buy shares at the strike','Sell shares at the strike','Receive dividends','Short the stock'], 0,
       'A call = right to BUY. A put = right to SELL.')}
+    ${quiz('A standard equity option contract covers how many shares?',
+      ['1','10','100','1000'],
+      2, 'One standard equity option = 100 shares. So a $3 premium = $300 total per contract. (Index options and mini contracts differ.)')}
+    ${quiz('The "premium" you pay for an option is:',
+      ['Refunded if you lose','Kept by the seller regardless','Credited back at expiration','Paid only if you exercise'],
+      1, 'Premium is the price of the option — paid upfront by the buyer, kept by the seller regardless of outcome. It\'s the cost of the right.')}
+    ${quiz('"European-style" options can be exercised:',
+      ['Any time before expiration','Only at expiration','Only on Mondays','Never'],
+      1, 'European = exercise only at expiration. American = exercise any time before/on expiration. Most US equity options are American-style.')}
   `},
   { nav:'2. Anatomy', body:`
     <h2>Anatomy</h2>
@@ -665,6 +765,15 @@ const PRO_LESSONS = [
     <p><b>ITM</b>: has intrinsic value. <b>ATM</b>: S ≈ K. <b>OTM</b>: no intrinsic value.</p>
     ${quiz('A call with strike $50. Stock is $42. Intrinsic value?',
       ['$8','$0','-$8','$42'], 1, 'max(42−50,0) = 0. OTM calls have zero intrinsic value.')}
+    ${quiz('A put with strike $50. Stock is $42. Intrinsic value?',
+      ['$0','$8','$42','-$8'],
+      1, 'put intrinsic = max(K−S,0) = max(50−42,0) = $8. ITM put.')}
+    ${quiz('A call is trading at $7. Stock is $102, strike is $100. Time value?',
+      ['$5','$2','$7','$9'],
+      0, 'Intrinsic = max(102−100,0) = $2. Time value = $7 − $2 = $5.')}
+    ${quiz('Which option has the MOST time value (all else equal)?',
+      ['ATM','Deep ITM','Deep OTM','All have the same'],
+      0, 'ATM options have the most time value. Deep ITM has little (mostly intrinsic), deep OTM has little (low probability of finishing ITM).')}
   `},
   { nav:'3. Payoff diagrams', body:`
     <h2>Payoff diagrams</h2>
@@ -672,6 +781,15 @@ const PRO_LESSONS = [
     <div class="callout">Long call breakeven = K + premium. Long put breakeven = K − premium.</div>
     ${quiz('You buy a $100-strike call for $4. Breakeven?',
       ['$96','$100','$104','$108'], 2, 'BE = K + premium = 104.')}
+    ${quiz('Long put with strike $80, premium $3. Breakeven?',
+      ['$77','$80','$83','$87'],
+      0, 'Put BE = strike − premium = 80 − 3 = $77. Stock must close below $77 to profit.')}
+    ${quiz('Short call with strike $100, premium collected $3. Breakeven?',
+      ['$97','$100','$103','$106'],
+      2, 'Short call BE = strike + premium = 100 + 3 = $103. Above $103 the writer starts losing.')}
+    ${quiz('On a long call payoff diagram, the slope ABOVE the strike is:',
+      ['0 (flat)','+1 (rises 1-for-1 with stock)','-1','Undefined'],
+      1, 'Above the strike, the call pays off max(S−K,0) = S−K → rises $1 for every $1 in stock. Delta → 1 deep ITM.')}
   `},
   { nav:'4. Time & volatility', body:`
     <h2>Time decay &amp; volatility</h2>
@@ -680,6 +798,18 @@ const PRO_LESSONS = [
     ${quiz('All else equal, more time to expiration means the option is:',
       ['Worth less','Worth more','Same','Zero'], 1,
       'More time = more chance to move your way = higher premium.')}
+    ${quiz('Theta (time decay) accelerates as expiration approaches. When is it strongest?',
+      ['Last ~30 days, especially last week','First month','Constant throughout','Only at inception'],
+      0, 'Theta is roughly sqrt(T) — accelerates as T shrinks. ATM options in the final weeks bleed the fastest.')}
+    ${quiz('You own a long call. IV suddenly doubles. Your option is now:',
+      ['Worth more','Worth less','Same','Worth zero'],
+      0, 'Long options are long vega. Higher IV = higher premium. This is why long vol (owning options into earnings) is risky — IV usually crushes after.')}
+    ${quiz('You SOLD a call. IV spikes. Your position:',
+      ['Loses value (bad for you)','Gains value (good for you)','Unchanged','Depends on delta'],
+      0, 'Short options are short vega. Rising IV increases the option\'s value → since you\'re short, you\'re now underwater on the mark.')}
+    ${quiz('"Vol crush" refers to:',
+      ['IV dropping sharply after an event resolves','Stock price crashing','Trading volume declining','Open interest falling'],
+      0, 'After earnings/FDA/etc., the uncertainty is resolved → IV drops, sometimes 50%+. Option prices fall even if the stock barely moved. Long option holders get crushed.')}
   `},
   { nav:'5. The Greeks', body:`
     <h2>The Greeks</h2>
@@ -694,6 +824,21 @@ const PRO_LESSONS = [
     <p>Open <span class="pill">Surfaces</span> to see each Greek as a heatmap across spot × time.</p>
     ${quiz('A call has delta 0.40. Stock rises $2. Option price change?',
       ['+$0.40','+$0.80','+$2.00','+$0.20'], 1, 'ΔP ≈ delta × ΔS = 0.40 × 2 = +$0.80.')}
+    ${quiz('An ATM call typically has delta closest to:',
+      ['0.50','0.10','0.90','1.00'],
+      0, 'ATM call ≈ 50/50 chance of finishing ITM → delta ≈ 0.50. (Also equals N(d1) at the money.)')}
+    ${quiz('A deep ITM call has delta closest to:',
+      ['1.00','0.50','0.00','-1.00'],
+      0, 'Deep ITM call moves ~1-for-1 with the stock → delta → 1.0. Effectively like owning 100 shares per contract.')}
+    ${quiz('Gamma is highest for which option?',
+      ['ATM, short-dated','ATM, long-dated','Deep ITM, any expiry','Deep OTM, short-dated'],
+      0, 'Gamma peaks ATM (delta is changing fastest there) and grows as expiration approaches. Short-dated ATM options are the most volatile instruments in finance.')}
+    ${quiz('You own a long call with theta = -$0.10/day. Over 5 days (stock flat), you lose:',
+      ['$0.10','$0.50','$1.00','$5.00'],
+      1, 'Theta × days = 0.10 × 5 = $0.50 per share. Long options bleed time value daily.')}
+    ${quiz('Vega measures sensitivity to:',
+      ['Implied volatility','Time to expiration','Stock price','Interest rates'],
+      0, 'Vega = dP/dσ. Long vega = profit when IV rises. Short vega = profit when IV falls.')}
   `},
   { nav:'6. Strategies', body:`
     <h2>Strategies</h2>
@@ -701,6 +846,21 @@ const PRO_LESSONS = [
     ${quiz('A covered call is:',
       ['Buying a call with cash','Owning shares + selling a call','Selling a put without collateral','Buying a call and selling a put'],
       1, 'Covered = short call is covered by shares you own.')}
+    ${quiz('You sell a cash-secured put at strike $50. Stock drops to $40. What happens?',
+      ['You\'re assigned — must buy 100 shares at $50 (worth $40)','You keep the premium, nothing else','You owe $10 in cash','The put expires worthless'],
+      0, 'Put is ITM → assigned. You\'re obligated to buy 100 shares at $50 even though they\'re worth $40. You kept the premium, but took a $10/share paper loss (minus premium). This is why you only sell puts at strikes you\'d happily buy at.')}
+    ${quiz('A bull call spread (long $95 call + short $105 call) has what risk profile vs a naked long call?',
+      ['Lower cost, capped upside','Higher cost, unlimited upside','Same cost, capped upside','Free'],
+      0, 'Selling the $105 call collects premium that offsets the $95 call\'s cost → cheaper. Tradeoff: upside capped at $10 spread (minus net cost). Defined risk, defined reward.')}
+    ${quiz('An iron condor is best when you expect:',
+      ['Stock stays in a range','Stock to rocket upward','Stock to crash','High volatility'],
+      0, 'Iron condor = sell OTM put spread + sell OTM call spread. Profit when stock stays between the two short strikes by expiration. Loses if stock makes a big move either way.')}
+    ${quiz('A long straddle (ATM call + ATM put, same strike) profits when:',
+      ['Stock moves a lot in either direction','Stock stays flat','Stock rises slowly','Stock falls slowly'],
+      0, 'Straddle pays when the move is bigger than the combined premiums paid. Direction doesn\'t matter — magnitude does. Common before earnings/Fed when you expect a big reaction but don\'t know which way.')}
+    ${quiz('Why sell a covered call instead of just holding the shares?',
+      ['Collect premium income, cap upside','Reduce downside risk entirely','Get free leverage','Avoid dividends'],
+      0, 'Covered call = income from premium. If stock stays below strike, you keep premium AND shares. If it rises past strike, you sell at strike — giving up the extra upside but getting paid for it.')}
   `}
 ];
 
@@ -710,14 +870,108 @@ function renderLesson(which, i){
   host.innerHTML = L.body;
   const navSel = which==='normal'?'#nLessonNav':'#pLessonNav';
   document.querySelectorAll(navSel+' button').forEach((b,idx)=>b.classList.toggle('active', idx===i));
-  host.querySelectorAll('.quiz').forEach(qz=>{
-    const correct=+qz.dataset.correct;
-    const explain=qz.querySelector('.explain');
-    qz.querySelectorAll('button').forEach(btn=>{
-      btn.addEventListener('click', ()=>{
-        const chosen=+btn.dataset.i;
-        qz.querySelectorAll('button').forEach(b=>{const bi=+b.dataset.i;b.classList.remove('correct','wrong');if(bi===correct)b.classList.add('correct');else if(bi===chosen)b.classList.add('wrong');b.disabled=true;});
-        explain.style.display='block';
+
+  // Gather all quiz slides in this lesson and wrap them in a carousel.
+  const slides = Array.from(host.querySelectorAll('.quiz-slide'));
+  if (slides.length === 0) return;
+
+  // Capture the location of the first quiz BEFORE we move anything.
+  const first = slides[0];
+  const insertBefore = first;                 // element currently in host
+  const parent = first.parentNode;            // host element holding the lesson body
+  const nextSibling = first.nextSibling;      // remember position to preserve order
+
+  // Build carousel scaffolding
+  const carousel = document.createElement('div');
+  carousel.className = 'quiz-carousel';
+  const stage = document.createElement('div');
+  stage.className = 'quiz-stage';
+  carousel.appendChild(stage);
+
+  // Progress footer
+  const progress = document.createElement('div');
+  progress.className = 'quiz-progress';
+  const dots = document.createElement('div');
+  dots.className = 'quiz-dots';
+  const hint = document.createElement('div');
+  hint.className = 'quiz-next-hint';
+  hint.textContent = 'next question →';
+  progress.appendChild(dots);
+  progress.appendChild(hint);
+  carousel.appendChild(progress);
+
+  // Move each slide into the stage (this removes them from the host body)
+  slides.forEach((s, idx) => {
+    s.classList.remove('active');
+    s.dataset.idx = idx;
+    stage.appendChild(s);
+    const dot = document.createElement('div');
+    dot.className = 'quiz-dot';
+    dot.dataset.idx = idx;
+    dots.appendChild(dot);
+  });
+
+  // Insert the carousel where the first quiz was
+  parent.insertBefore(carousel, nextSibling);
+
+  // Activate slide 0
+  let current = 0;
+  function showSlide(n){
+    slides.forEach((s, idx) => {
+      s.classList.toggle('active', idx === n);
+    });
+    Array.from(dots.children).forEach((d, idx) => {
+      d.classList.toggle('current', idx === n);
+      d.classList.toggle('done', idx < n);
+    });
+    hint.classList.toggle('show', n < slides.length - 1);
+    current = n;
+    // auto-size the stage to the active slide's height
+    const active = slides[n];
+    stage.style.minHeight = active.offsetHeight + 'px';
+  }
+  // initial show + re-measure after fonts settle
+  showSlide(0);
+  setTimeout(() => showSlide(current), 50);
+
+  function nextSlide(){
+    if (current < slides.length - 1) {
+      // fade out current
+      slides[current].classList.add('fading-out');
+      setTimeout(() => {
+        slides[current].classList.remove('fading-out');
+        showSlide(current + 1);
+      }, 360);
+    }
+  }
+
+  // Wire answer buttons on each slide
+  slides.forEach((s, idx) => {
+    const correct = +s.dataset.correct;
+    const explain = s.querySelector('.explain');
+    s.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (s.dataset.answered) return; // ignore double-clicks
+        s.dataset.answered = '1';
+        const chosen = +btn.dataset.i;
+        s.querySelectorAll('button').forEach(b => {
+          const bi = +b.dataset.i;
+          b.classList.remove('correct', 'wrong');
+          if (bi === correct) b.classList.add('correct');
+          else if (bi === chosen) b.classList.add('wrong');
+          b.disabled = true;
+        });
+        explain.style.display = 'block';
+        // mark dot as done
+        Array.from(dots.children)[idx].classList.add('done');
+        // If more questions remain, fade to the next one after a short read pause
+        if (idx < slides.length - 1) {
+          hint.classList.add('show');
+          setTimeout(() => nextSlide(), 1300);
+        } else {
+          hint.textContent = '✓ all questions done';
+          hint.classList.add('show');
+        }
       });
     });
   });
@@ -729,7 +983,7 @@ function renderLesson(which, i){
   renderLesson('normal',0); renderLesson('pro',0);
 })();
 
-/* ========= Normal Playground ========= */
+/* ========= Basic Playground ========= */
 const npg = { preset:'long_call', K:100, S:100, v:0.30, t:30 };
 function presetToOption(p){
   if(p==='long_call')return{type:'call',pos:'long'};
@@ -775,8 +1029,8 @@ function nUpdatePlayground(){
 }
 nUpdatePlayground();
 
-/* ========= Normal Simulator ========= */
-const nsim={type:'call',K:100,S0:100,v:0.30,t:45,paid:3.50,day:0,path:[],optPath:[],timer:null};
+/* ========= Basic Simulator ========= */
+const nsim={type:'call',K:100,S0:100,v:0.30,t:45,paid:3.50,day:0,path:[],optPath:[],timer:null,closed:false,salePrice:null,saleDay:null};
 function nSimBind(id,key,fmt,transform){
   const el=$('#'+id), lbl=$('#'+id+'_v');
   const upd=()=>{ nsim[key]=transform?transform(el.value):+el.value; lbl.textContent=fmt(nsim[key]); if(!nsim.timer)nResetSimulator(); };
@@ -789,82 +1043,213 @@ nSimBind('nsim_v','v',v=>(v*100).toFixed(0)+'%',v=>+v);
 nSimBind('nsim_t','t',v=>v+'');
 $('#nsim_paid').addEventListener('input',e=>{nsim.paid=+e.target.value;nUpdateSimDisplay();});
 $('#nsim_reset').addEventListener('click',nResetSimulator);
-$('#nsim_step').addEventListener('click',()=>nSimStep());
+$('#nsim_step').addEventListener('click',()=>{ if(nsim.day<nsim.t) nSimStep(); });
 $('#nsim_run').addEventListener('click',()=>{
   if(nsim.timer)return;
-  if(nsim.day>=nsim.t)nResetSimulator();
+  if(nsim.day>=nsim.t)nResetSimulator();  // only reset if actually expired
   $('#nsim_run').disabled=true;
-  nsim.timer=setInterval(()=>{
-    if(nsim.day>=nsim.t){nSimPause();$('#nsim_run').disabled=false;return;}
-    nSimStep();
-  },400);
+  nsim.lastFrame=0;
+  nsim.timer=requestAnimationFrame(nSimFrame);
 });
 $('#nsim_pause').addEventListener('click',nSimPause);
-function nSimPause(){if(nsim.timer){clearInterval(nsim.timer);nsim.timer=null;}$('#nsim_run').disabled=false;}
+$('#nsim_sell').addEventListener('click',nSimSell);
+function nSimPause(){
+  if(nsim.timer){cancelAnimationFrame(nsim.timer);nsim.timer=null;}
+  $('#nsim_run').disabled=false;
+}
 function nResetSimulator(){
   nSimPause();
   nsim.day=0; nsim.path=[nsim.S0];
+  nsim.closed=false; nsim.salePrice=null; nsim.saleDay=null;
   const v0=bs(nsim.type,nsim.S0,nsim.K,nsim.t,nsim.v,0.04).price;
   nsim.optPath=[v0];
   nUpdateSimDisplay();
 }
-function nSimStep(){
-  if(nsim.day>=nsim.t)return;
-  const dt=1/365;
+// Sell the option now at the current option value, recording the realized P&L.
+// The simulation KEEPS RUNNING so the user can compare the sale price against
+// what holding to expiration would have produced.
+function nSimSell(){
+  if(nsim.closed) return;
+  if(nsim.day>=nsim.t) return; // already expired — nothing to sell
+  const S=nsim.path[nsim.path.length-1];
+  const optV=nsim.optPath[nsim.optPath.length-1];
+  nsim.closed=true;
+  nsim.salePrice=optV;
+  nsim.saleDay=nsim.day;
+  nsim.saleSpot=S;
+  // Do NOT pause — let the simulation continue to expiration.
+  nUpdateSimDisplay();
+}
+// advance a fractional day, appending to the path smoothly
+function nSimStepFractional(days){
+  const dtDay = days; // days of time elapsed
+  const dt = dtDay/365;
   const Sprev=nsim.path[nsim.path.length-1];
   const Snew=Sprev*Math.exp((0.0-0.5*nsim.v*nsim.v)*dt+nsim.v*Math.sqrt(dt)*gauss());
   nsim.path.push(Snew);
-  nsim.day++;
-  const rem=nsim.t-nsim.day;
+  nsim.day += dtDay;
+  const rem=Math.max(0, nsim.t-nsim.day);
   const v=bs(nsim.type,Snew,nsim.K,rem,nsim.v,0.04).price;
   nsim.optPath.push(v);
+}
+// full-day step (for the "Step 1 day" button)
+function nSimStep(){
+  if(nsim.day>=nsim.t)return;
+  nSimStepFractional(1);
+  nsim.day=Math.round(nsim.day*10)/10; // tidy
   nUpdateSimDisplay();
+}
+// smooth animation loop — ~20fps, advances 0.2 days per frame
+const N_SIM_FRAME_MS = 50;    // 20 fps
+const N_SIM_DAYS_PER_FRAME = 0.25;
+function nSimFrame(ts){
+  if(!nsim.lastFrame) nsim.lastFrame = ts;
+  const elapsed = ts - nsim.lastFrame;
+  if (elapsed >= N_SIM_FRAME_MS) {
+    nsim.lastFrame = ts;
+    if (nsim.day >= nsim.t) {
+      nsim.day = nsim.t;
+      nSimPause();
+      nUpdateSimDisplay();
+      return;
+    }
+    const advance = Math.min(N_SIM_DAYS_PER_FRAME, nsim.t - nsim.day);
+    nSimStepFractional(advance);
+    nUpdateSimDisplay();
+  }
+  if (nsim.day < nsim.t) {
+    nsim.timer = requestAnimationFrame(nSimFrame);
+  } else {
+    nsim.day = nsim.t;
+    nSimPause();
+    nUpdateSimDisplay();
+  }
 }
 function nUpdateSimDisplay(){
   const S=nsim.path[nsim.path.length-1];
   const optV=nsim.optPath[nsim.optPath.length-1];
-  const pnl=optV-nsim.paid;
-  $('#nsim_day').textContent=nsim.day+' / '+nsim.t;
+  const pnl=optV-nsim.paid; // what the position is worth right now if you held
+  const expired = nsim.day>=nsim.t;
+  $('#nsim_day').textContent=Math.floor(nsim.day)+' / '+nsim.t;
   $('#nsim_spot').textContent='$'+S.toFixed(2);
   $('#nsim_optval').textContent=money(optV);
   const pnlEl=$('#nsim_pnl'); pnlEl.textContent=money(pnl,true); pnlEl.className='v '+(pnl>=0?'pos':'neg');
+  // relabel the open P&L depending on whether the position has been sold
+  $('#nsim_pnl_label').textContent = nsim.closed ? 'P&L if held' : 'P&L (open)';
   nDrawSimChart();
+  const saleRow=$('#nsim_sale_row');
   const msg=$('#nsim_msg');
-  if(nsim.day>=nsim.t){
+
+  if(nsim.closed){
+    // Sold early — realized P&L is frozen; open P&L keeps updating until expiration
+    const realized=nsim.salePrice-nsim.paid;
+    $('#nsim_sale_day').textContent=Math.floor(nsim.saleDay)+' / '+nsim.t;
+    $('#nsim_sale_price').textContent=money(nsim.salePrice);
+    const realizedEl=$('#nsim_realized'); realizedEl.textContent=money(realized,true); realizedEl.className='v '+(realized>=0?'pos':'neg');
+    // "If held to here" = what you'd have made if you held (open P&L at current spot)
+    // During animation: shows the live opportunity cost / benefit of selling early
+    // At expiration: shows what holding to expiry would have actually paid
+    const holdPnl = expired
+      ? (intrinsic(nsim.type, S, nsim.K) - nsim.paid)   // actual payoff at expiry
+      : pnl;                                              // live open P&L
+    const vsEl=$('#nsim_vs_hold');
+    const diff = realized - holdPnl;
+    vsEl.textContent=(diff>=0?'+':'')+money(diff);
+    vsEl.className='v '+(diff>=0?'pos':'neg');
+    saleRow.style.display='grid';
+    msg.style.display='block'; msg.className='callout';
+    if(!expired){
+      // Still running — sold but watching
+      if(realized>=0){
+        msg.innerHTML=`💰 <b>Sold early</b> at ${money(nsim.salePrice)} on day ${Math.floor(nsim.saleDay)}. Realized <b style="color:var(--green)">${money(realized,true)}</b>. Watching the rest — if you'd held, you'd be at <b>${money(holdPnl,true)}</b> right now (${diff>=0?'selling was better':'holding would have been better so far'}).`;
+      } else {
+        msg.innerHTML=`💰 <b>Sold early</b> at ${money(nsim.salePrice)} on day ${Math.floor(nsim.saleDay)}. Realized <b style="color:var(--red)">${money(realized,true)}</b>. Watching the rest — if you'd held, you'd be at <b>${money(holdPnl,true)}</b> right now (${diff>=0?'selling cut your loss':'holding would have recovered some so far'}).`;
+      }
+    } else {
+      // Reached expiration after selling — the final comparison
+      const payoff=intrinsic(nsim.type,S,nsim.K);
+      const holdFinalPnl=payoff-nsim.paid;
+      if(realized>holdFinalPnl){
+        msg.innerHTML=`💰 <b>Sold early</b> at ${money(nsim.salePrice)} on day ${Math.floor(nsim.saleDay)} → realized <b style="color:var(--green)">${money(realized,true)}</b>. Holding to expiry would have paid <b>${money(holdFinalPnl,true)}</b>. <b style="color:var(--green)">Good call — you came out ${money(realized-holdFinalPnl,true)} ahead by selling.</b>`;
+      } else if(realized===holdFinalPnl){
+        msg.innerHTML=`💰 <b>Sold early</b> at ${money(nsim.salePrice)} on day ${Math.floor(nsim.saleDay)} → realized <b>${money(realized,true)}</b>. Same as holding to expiry (${money(holdFinalPnl,true)}).`;
+      } else {
+        msg.innerHTML=`💰 <b>Sold early</b> at ${money(nsim.salePrice)} on day ${Math.floor(nsim.saleDay)} → realized <b style="color:var(--red)">${money(realized,true)}</b>. Holding to expiry would have paid <b style="color:var(--green)">${money(holdFinalPnl,true)}</b>. <b style="color:var(--red)">This time, holding would have been ${money(holdFinalPnl-realized,true)} better.</b>`;
+      }
+    }
+  } else if(expired){
+    saleRow.style.display='none';
     const payoff=intrinsic(nsim.type,S,nsim.K);
     const finalPnl=payoff-nsim.paid;
     msg.style.display='block'; msg.className='callout';
     if(finalPnl>0)msg.innerHTML=`🎉 Expired <b>ITM</b>. Payoff ${money(payoff)}, net P&amp;L <b style="color:var(--green)">${money(finalPnl,true)}</b>.`;
     else if(payoff>0)msg.innerHTML=`Expired ITM but payoff ${money(payoff)} &lt; premium ${money(nsim.paid)}. Net <b style="color:var(--red)">${money(finalPnl,true)}</b>.`;
     else msg.innerHTML=`Expired <b>OTM</b> — worthless. Net loss <b style="color:var(--red)">${money(-nsim.paid)}</b>.`;
-  } else { msg.style.display='none'; }
+  } else {
+    saleRow.style.display='none';
+    msg.style.display='none';
+  }
 }
 function nDrawSimChart(){
   const svg=$('#nsim_path');
   const W=460,H=220,padL=40,padR=12,padT=14,padB=26;
   const iw=W-padL-padR,ih=H-padT-padB;
   if(nsim.path.length<2){svg.innerHTML='';return;}
+  // Auto-scale y to the actual path range so big moves stay visible (zoom in/out).
+  // Use the spot range for the spot axis; option value gets its own range.
   let sMin=Math.min(...nsim.path),sMax=Math.max(...nsim.path);
   let oMin=Math.min(...nsim.optPath),oMax=Math.max(...nsim.optPath);
+  // Always include the strike in the spot range so the K line stays visible
+  sMin=Math.min(sMin, nsim.K);
+  sMax=Math.max(sMax, nsim.K);
   if(sMax===sMin)sMax=sMin+1;
   if(oMax===oMin)oMax=oMin+1;
-  const sPad=(sMax-sMin)*0.1,oPad=(oMax-oMin)*0.15;
+  // Pad 15% so the line doesn't touch the very top/bottom
+  const sPad=(sMax-sMin)*0.15,oPad=(oMax-oMin)*0.15;
   sMin-=sPad;sMax+=sPad;oMin-=oPad;oMax+=oPad;
-  const xPx=i=>padL+(i/nsim.t)*iw;
+  // x-axis maps by DAY, not by path index.
+  // Path point i corresponds to day = i * (currentDay / (path.length-1))
+  // because the path grows from day 0 to nsim.day. The index is NOT the day —
+  // each fractional step is 0.25 days, so the path grows ~4x faster than the day counter.
+  const totalDays = nsim.day;
+  const dayAt = i => (nsim.path.length <= 1) ? 0 : totalDays * (i / (nsim.path.length - 1));
+  const xPx=i=>padL + (dayAt(i)/nsim.t) * iw;
+  // For markers placed at a specific DAY (not index), use this directly
+  const xPxDay=day=>padL + (Math.min(day, nsim.t)/nsim.t) * iw;
   const sY=v=>padT+(sMax-v)/(sMax-sMin)*ih;
   const oY=v=>padT+(oMax-v)/(oMax-oMin)*ih;
+  // Everything below goes inside a <g> that's clipped to the chart area,
+  // so paths can never escape the visible region even on huge moves.
   let parts=[];
+  parts.push(`<defs><clipPath id="nsimClip"><rect x="${padL}" y="${padT}" width="${iw}" height="${ih}"/></clipPath></defs>`);
+  // Grid + y labels (drawn outside the clip so they stay crisp)
   niceTicks(sMin,sMax,4).forEach(v=>{const py=sY(v);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="#21262d"/>`);parts.push(`<text x="${padL-5}" y="${py+3}" text-anchor="end" fill="#8b949e" font-size="10">${formatTick(v)}</text>`);});
+  // Clipped group for the paths + markers
+  parts.push(`<g clip-path="url(#nsimClip)">`);
   let d1='';nsim.path.forEach((v,i)=>{d1+=(i===0?'M':'L')+xPx(i).toFixed(1)+' '+sY(v).toFixed(1)+' ';});
   parts.push(`<path d="${d1}" fill="none" stroke="#e6edf3" stroke-width="1.8"/>`);
   let d2='';nsim.optPath.forEach((v,i)=>{d2+=(i===0?'M':'L')+xPx(i).toFixed(1)+' '+oY(v).toFixed(1)+' ';});
   parts.push(`<path d="${d2}" fill="none" stroke="#58a6ff" stroke-width="2"/>`);
-  const kY=sY(nsim.K);
-  parts.push(`<line x1="${padL}" y1="${kY}" x2="${W-padR}" y2="${kY}" stroke="#bc8cff" stroke-dasharray="3 3"/>`);
-  parts.push(`<text x="${W-padR-2}" y="${kY-3}" text-anchor="end" fill="#bc8cff" font-size="10">K=$${nsim.K}</text>`);
   const lastI=nsim.path.length-1;
   parts.push(`<circle cx="${xPx(lastI)}" cy="${sY(nsim.path[lastI])}" r="3.5" fill="#e6edf3"/>`);
   parts.push(`<circle cx="${xPx(lastI)}" cy="${oY(nsim.optPath[lastI])}" r="3.5" fill="#58a6ff"/>`);
+  // Sale marker — vertical line + diamond where the user sold early.
+  // The x position is the sale DAY (frozen), not the current day, so the
+  // marker stays where the sale happened as the path keeps growing past it.
+  if(nsim.closed && nsim.saleDay!==null){
+    const saleX = xPxDay(nsim.saleDay);
+    parts.push(`<line x1="${saleX}" y1="${padT}" x2="${saleX}" y2="${H-padB}" stroke="#d29922" stroke-width="1.5"/>`);
+    parts.push(`<polygon points="${saleX},${padT+2} ${saleX-5},${padT-6} ${saleX+5},${padT-6}" fill="#d29922"/>`);
+  }
+  parts.push(`</g>`);
+  // Labels OUTSIDE the clip so they're never cut off
+  const kY=sY(nsim.K);
+  parts.push(`<line x1="${padL}" y1="${kY}" x2="${W-padR}" y2="${kY}" stroke="#bc8cff" stroke-dasharray="3 3"/>`);
+  parts.push(`<text x="${W-padR-2}" y="${kY-3}" text-anchor="end" fill="#bc8cff" font-size="10">K=$${nsim.K}</text>`);
+  if(nsim.closed && nsim.saleDay!==null){
+    const saleX = xPxDay(nsim.saleDay);
+    parts.push(`<text x="${saleX+5}" y="${H-padB-4}" fill="#d29922" font-size="10">sold day ${Math.floor(nsim.saleDay)}</text>`);
+  }
   parts.push(`<text x="${padL+4}" y="${padT+11}" fill="#e6edf3" font-size="10">— Spot</text>`);
   parts.push(`<text x="${padL+70}" y="${padT+11}" fill="#58a6ff" font-size="10">— Option value</text>`);
   svg.innerHTML=parts.join('');
