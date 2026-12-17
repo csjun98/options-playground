@@ -1,117 +1,265 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Options Playground</title>
 <style>
+  /* ========= Apple-style design system ========= */
+  /* Light theme (default) — clean, airy, restrained color */
   :root{
-    --bg:#0e1117; --panel:#171b22; --panel2:#1f2530; --ink:#e6edf3; --dim:#8b949e;
-    --acc:#58a6ff; --green:#3fb950; --red:#f85149; --yellow:#d29922; --purple:#bc8cff;
-    --line:#30363d;
+    --bg:#fbfbfd; --bg-elevated:#ffffff;
+    --surface:#ffffff; --surface-2:#f5f5f7; --surface-3:#ebebef;
+    --ink:#1d1d1f; --ink-soft:#424245; --dim:#86868b; --dimmer:#aeaeb2;
+    --acc:#0071e3; --acc-hover:#0077ed; --acc-soft:rgba(0,113,227,.08);
+    --green:#34c759; --green-soft:rgba(52,199,89,.10);
+    --red:#ff3b30; --red-soft:rgba(255,59,48,.10);
+    --yellow:#ff9f0a; --yellow-soft:rgba(255,159,10,.10);
+    --purple:#af52de; --purple-soft:rgba(175,82,222,.08);
+    --line:#d2d2d7; --line-soft:#e8e8ed;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.04),0 1px 1px rgba(0,0,0,.03);
+    --shadow:0 4px 12px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.04);
+    --shadow-lg:0 12px 32px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.04);
+    --radius:16px; --radius-sm:12px; --radius-xs:10px; --radius-pill:999px;
+    --ease:cubic-bezier(.4,0,.2,1);
+    --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  }
+  [data-theme="dark"]{
+    --bg:#000000; --bg-elevated:#1c1c1e;
+    --surface:#1c1c1e; --surface-2:#2c2c2e; --surface-3:#3a3a3c;
+    --ink:#f5f5f7; --ink-soft:#e5e5e7; --dim:#98989d; --dimmer:#636366;
+    --acc:#0a84ff; --acc-hover:#409cff; --acc-soft:rgba(10,132,255,.16);
+    --green:#30d158; --green-soft:rgba(48,209,88,.14);
+    --red:#ff453a; --red-soft:rgba(255,69,58,.14);
+    --yellow:#ffd60a; --yellow-soft:rgba(255,214,10,.12);
+    --purple:#bf5af2; --purple-soft:rgba(191,90,242,.14);
+    --line:#38383a; --line-soft:#2c2c2e;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+    --shadow:0 4px 12px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.2);
+    --shadow-lg:0 12px 32px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",Roboto,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.01em}
   a{color:var(--acc);text-decoration:none}
-  button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
-  button:hover{border-color:var(--acc)}
-  button:disabled{opacity:.6;cursor:default}
-  button.primary{background:var(--acc);color:#04101f;border-color:transparent;font-weight:600}
-  button.ghost{background:transparent}
-  .wrap{max-width:1280px;margin:0 auto;padding:22px 20px 80px}
-  h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}
-  h2{font-size:19px;margin:24px 0 10px}
-  h3{font-size:15px;margin:14px 0 6px;color:var(--acc)}
-  p{margin:10px 0}
-  ul{margin:8px 0;padding-left:22px}
-  li{margin:4px 0}
-  .sub{color:var(--dim);font-size:14px}
-  .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);margin-right:6px}
-  .pill.normal{color:var(--acc);border-color:var(--acc)}
-  .pill.pro{color:var(--purple);border-color:var(--purple)}
-  .row{display:flex;gap:14px;flex-wrap:wrap}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
-  .grid{display:grid;gap:16px}
+  button{font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid transparent;border-radius:var(--radius-xs);padding:8px 16px;cursor:pointer;transition:all .2s var(--ease);font-weight:500;letter-spacing:-.01em}
+  button:hover{background:var(--surface-3)}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.4;cursor:default;transform:none}
+  button.primary{background:var(--acc);color:#fff;border-color:transparent;font-weight:600}
+  button.primary:hover{background:var(--acc-hover);filter:none}
+  button.ghost{background:transparent;color:var(--acc)}
+  button.ghost:hover{background:var(--acc-soft);color:var(--acc)}
+  .wrap{max-width:1200px;margin:0 auto;padding:32px 24px 96px}
+
+  /* ===== Header ===== */
+  .app-header{margin-bottom:28px}
+  .header-row{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  h1{font-size:34px;margin:0;letter-spacing:-.03em;font-weight:700;line-height:1.1}
+  h1 .accent{background:linear-gradient(135deg,var(--acc),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{color:var(--dim);font-size:15px;margin-top:6px;max-width:560px;line-height:1.45}
+  .header-controls{display:flex;align-items:center;gap:10px}
+  .theme-toggle{width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .25s var(--ease);padding:0;font-size:15px}
+  .theme-toggle:hover{background:var(--surface-2);transform:scale(1.05)}
+
+  /* ===== Segmented controls (iOS-style) ===== */
+  .segmented{display:inline-flex;background:var(--surface-2);border-radius:var(--radius-pill);padding:3px;gap:2px;position:relative}
+  .segmented button{background:transparent;border:none;border-radius:var(--radius-pill);padding:7px 18px;color:var(--dim);font-size:13px;font-weight:600;cursor:pointer;transition:color .2s var(--ease);letter-spacing:-.01em;position:relative;z-index:1}
+  .segmented button:hover{color:var(--ink-soft)}
+  .segmented button.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+  .segmented button .badge{display:inline-block;margin-left:6px;font-size:9px;padding:1px 6px;border-radius:var(--radius-pill);background:var(--surface-3);color:var(--dim);font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+  .segmented button.active .badge{background:var(--acc-soft);color:var(--acc)}
+  .mode-tabs{margin-top:20px}
+
+  /* ===== Sub-tabs ===== */
+  .tabs{display:flex;gap:2px;margin:20px 0 24px;border-bottom:1px solid var(--line-soft);position:relative}
+  .tabs button{background:transparent;border:none;border-radius:0;padding:10px 16px;color:var(--dim);font-size:14px;font-weight:500;cursor:pointer;transition:color .2s var(--ease);position:relative;letter-spacing:-.01em}
+  .tabs button:hover{color:var(--ink-soft);background:transparent}
+  .tabs button.active{color:var(--ink);font-weight:600;background:transparent}
+  .tabs button.active::after{content:'';position:absolute;bottom:-1px;left:16px;right:16px;height:2px;background:var(--acc);border-radius:1px}
+
+  /* ===== Typography ===== */
+  h2{font-size:22px;margin:0 0 14px;letter-spacing:-.02em;font-weight:600;line-height:1.2}
+  h3{font-size:13px;margin:20px 0 10px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  p{margin:10px 0;line-height:1.5}
+  ul{margin:8px 0;padding-left:20px}
+  li{margin:4px 0;line-height:1.5}
+  .sub{color:var(--dim);font-size:14px;line-height:1.45}
+
+  /* ===== Layout ===== */
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .grid{display:grid;gap:20px}
   .grid.cols-2{grid-template-columns:1.1fr .9fr}
   .grid.cols-3{grid-template-columns:repeat(3,1fr)}
   .grid.cols-4{grid-template-columns:repeat(4,1fr)}
   @media(max-width:880px){.grid.cols-2,.grid.cols-3,.grid.cols-4{grid-template-columns:1fr}}
-  /* Top-level mode tabs (Basic / Pro) */
-  .mode-tabs{display:flex;gap:0;margin-bottom:0;border-bottom:1px solid var(--line)}
-  .mode-tabs button{background:transparent;border:none;border-bottom:2px solid transparent;border-radius:0;padding:10px 18px;color:var(--dim);font-size:16px;font-weight:500}
-  .mode-tabs button.active{color:var(--ink);border-bottom-color:var(--acc)}
-  .mode-tabs button .badge{display:inline-block;margin-left:6px;font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid currentColor;opacity:.7}
-  /* Sub-tabs within each mode */
-  .tabs{display:flex;gap:6px;margin:12px 0 14px;border-bottom:1px solid var(--line)}
-  .tabs button{background:transparent;border:none;border-bottom:2px solid transparent;border-radius:0;padding:6px 12px;color:var(--dim);font-size:14px}
-  .tabs button.active{color:var(--ink);border-bottom-color:var(--acc)}
-  .lesson-nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 18px}
-  .lesson-nav button{padding:6px 10px;font-size:13px}
-  .lesson-nav button.active{background:var(--acc);color:#04101f;border-color:transparent}
-  .slider{display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;margin:6px 0}
-  .slider label{color:var(--dim);font-size:13px}
-  .slider input[type=range]{width:100%;accent-color:var(--acc)}
-  .slider .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-size:13px}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
-  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px}
-  .stat .k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
-  .stat .v{font-size:17px;font-variant-numeric:tabular-nums;margin-top:2px}
+
+  /* ===== Cards ===== */
+  .card{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:24px;transition:all .3s var(--ease);box-shadow:var(--shadow-sm)}
+  .card:hover{box-shadow:var(--shadow);border-color:var(--line)}
+
+  /* ===== Pills ===== */
+  .pill{display:inline-block;font-size:11px;padding:3px 10px;border-radius:var(--radius-pill);background:var(--surface-2);color:var(--dim);font-weight:600;letter-spacing:.02em}
+  .pill.normal{color:var(--acc);background:var(--acc-soft)}
+  .pill.pro{color:var(--purple);background:var(--purple-soft)}
+
+  /* ===== Sliders ===== */
+  .slider{display:grid;grid-template-columns:100px 1fr 64px;gap:14px;align-items:center;margin:10px 0}
+  .slider label{color:var(--dim);font-size:13px;font-weight:500;letter-spacing:-.01em}
+  .slider input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:var(--surface-3);border-radius:2px;cursor:pointer;outline:none}
+  .slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;background:#fff;border-radius:50%;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.04);transition:transform .15s var(--ease-spring)}
+  .slider input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+  .slider input[type=range]::-webkit-slider-thumb:active{transform:scale(1.25)}
+  .slider input[type=range]::-moz-range-thumb{width:20px;height:20px;background:#fff;border:none;border-radius:50%;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+  .slider .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-size:13px;font-weight:600}
+
+  /* ===== Stats ===== */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  .stat{background:var(--surface-2);border-radius:var(--radius-xs);padding:14px;transition:background .2s var(--ease)}
+  .stat:hover{background:var(--surface-3)}
+  .stat .k{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  .stat .v{font-size:20px;font-variant-numeric:tabular-nums;margin-top:4px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
   .stat .v.pos{color:var(--green)} .stat .v.neg{color:var(--red)}
-  .greek-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
-  .greek{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
-  .greek .k{font-size:11px;color:var(--dim)} .greek .v{font-size:15px;font-variant-numeric:tabular-nums;margin-top:2px}
-  .greek .desc{font-size:10px;color:var(--dim);margin-top:2px;line-height:1.3}
-  select,input[type=number]{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 8px;font:inherit}
+
+  /* ===== Greeks ===== */
+  .greek-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+  .greek{background:var(--surface-2);border-radius:var(--radius-xs);padding:12px;text-align:center;transition:all .2s var(--ease)}
+  .greek:hover{background:var(--surface-3);transform:translateY(-1px)}
+  .greek .k{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  .greek .v{font-size:16px;font-variant-numeric:tabular-nums;margin-top:4px;font-weight:600;letter-spacing:-.01em}
+  .greek .desc{font-size:10px;color:var(--dimmer);margin-top:2px;line-height:1.3}
+
+  /* ===== Inputs ===== */
+  select,input[type=number],input[type=text]{background:var(--surface-2);border:1px solid transparent;color:var(--ink);border-radius:var(--radius-xs);padding:8px 12px;font:inherit;transition:all .2s var(--ease);letter-spacing:-.01em}
+  select:hover,input[type=number]:hover,input[type=text]:hover{background:var(--surface-3)}
+  select:focus,input[type=number]:focus,input[type=text]:focus{background:var(--surface);border-color:var(--acc);outline:none}
+
+  /* ===== SVG ===== */
   svg{display:block;width:100%;height:auto;overflow:hidden}
-  .legend{font-size:12px;color:var(--dim);display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+
+  /* ===== Legend ===== */
+  .legend{font-size:12px;color:var(--dim);display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
   .legend span{display:inline-flex;align-items:center;gap:6px}
-  .legend i{width:12px;height:2px;display:inline-block}
-  .callout{border-left:3px solid var(--yellow);background:rgba(210,153,34,.08);padding:10px 12px;border-radius:4px;margin:10px 0;color:#f0e3c4;font-size:13px}
-  .callout.info{border-left-color:var(--acc);background:rgba(88,166,255,.08);color:#cdd9e5}
-  .quiz{margin-top:14px;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
-  .quiz .q{font-weight:600;margin-bottom:8px}
-  .quiz button{margin:4px 4px 0 0;padding:6px 10px;font-size:13px}
-  .quiz button.correct{background:var(--green);color:#04110a;border-color:transparent}
-  .quiz button.wrong{background:var(--red);color:#fff;border-color:transparent}
-  .quiz .explain{margin-top:8px;font-size:13px;color:var(--dim);display:none;padding-top:8px;border-top:1px solid var(--line)}
-  /* Quiz carousel: one question at a time, fade between them */
-  .quiz-carousel{margin-top:14px;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
-  .quiz-stage{position:relative;min-height:130px;transition:height 300ms ease}
-  .quiz-slide{opacity:0;transform:translateY(6px);transition:opacity 360ms ease,transform 360ms ease;pointer-events:none;position:absolute;left:0;right:0;top:0}
+  .legend i{width:16px;height:3px;display:inline-block;border-radius:2px}
+
+  /* ===== Callouts ===== */
+  .callout{border-radius:var(--radius-xs);padding:14px 16px;margin:14px 0;color:var(--ink-soft);font-size:13px;line-height:1.5;background:var(--surface-2)}
+  .callout.info{background:var(--acc-soft);color:var(--ink-soft)}
+  .callout.success{background:var(--green-soft)}
+  .callout.danger{background:var(--red-soft)}
+  .callout:not(.info):not(.success):not(.danger){background:var(--yellow-soft)}
+
+  /* ===== Quiz ===== */
+  .quiz{margin-top:16px;padding:18px;background:var(--surface-2);border-radius:var(--radius-sm)}
+  .quiz .q{font-weight:600;margin-bottom:12px;font-size:15px;letter-spacing:-.01em;line-height:1.4}
+  .quiz button{margin:4px 4px 0 0;padding:8px 14px;font-size:13px;background:var(--surface);border:1px solid var(--line-soft)}
+  .quiz button:hover{background:var(--surface-3);border-color:var(--line)}
+  .quiz button.correct{background:var(--green);color:#fff;border-color:transparent;font-weight:600}
+  .quiz button.wrong{background:var(--red);color:#fff;border-color:transparent;font-weight:600}
+  .quiz .explain{margin-top:12px;font-size:13px;color:var(--ink-soft);display:none;padding-top:12px;border-top:1px solid var(--line-soft);line-height:1.5}
+  /* Quiz carousel */
+  .quiz-carousel{margin-top:16px;padding:18px;background:var(--surface-2);border-radius:var(--radius-sm)}
+  .quiz-stage{position:relative;min-height:130px;transition:height .35s var(--ease)}
+  .quiz-slide{opacity:0;transform:translateY(8px);transition:opacity .4s var(--ease),transform .4s var(--ease);pointer-events:none;position:absolute;left:0;right:0;top:0}
   .quiz-slide.active{opacity:1;transform:translateY(0);pointer-events:auto;position:relative}
-  .quiz-slide.fading-out{opacity:0;transform:translateY(-6px)}
-  .quiz-progress{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:12px;color:var(--dim)}
-  .quiz-dots{display:flex;gap:5px}
-  .quiz-dot{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background 200ms}
+  .quiz-slide.fading-out{opacity:0;transform:translateY(-8px)}
+  .quiz-progress{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:12px;color:var(--dim)}
+  .quiz-dots{display:flex;gap:6px}
+  .quiz-dot{width:7px;height:7px;border-radius:50%;background:var(--surface-3);transition:all .25s var(--ease-spring)}
   .quiz-dot.done{background:var(--acc)}
-  .quiz-dot.current{background:var(--acc);transform:scale(1.4)}
-  .quiz-next-hint{color:var(--dim);font-size:11px;opacity:0;transition:opacity 300ms}
+  .quiz-dot.current{background:var(--acc);transform:scale(1.5)}
+  .quiz-next-hint{color:var(--dim);font-size:11px;opacity:0;transition:opacity .3s var(--ease)}
   .quiz-next-hint.show{opacity:1}
-  .preset-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
-  .preset-grid button{padding:10px;font-size:14px;text-align:left}
-  .preset-grid button .pn{font-weight:600;color:var(--ink)}
-  .preset-grid button .pd{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+
+  /* ===== Lesson nav ===== */
+  .lesson-nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 22px}
+  .lesson-nav button{padding:7px 14px;font-size:13px;border-radius:var(--radius-pill);background:var(--surface-2);border:1px solid transparent;color:var(--ink-soft);font-weight:500}
+  .lesson-nav button:hover:not(.active){background:var(--surface-3);color:var(--ink)}
+  .lesson-nav button.active{background:var(--acc);color:#fff;border-color:transparent;font-weight:600}
+
+  /* ===== Preset grid ===== */
+  .preset-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+  .preset-grid button{padding:16px;font-size:14px;text-align:left;border-radius:var(--radius-xs);background:var(--surface-2);border:1px solid transparent;transition:all .2s var(--ease);letter-spacing:-.01em}
+  .preset-grid button:hover{background:var(--surface-3);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+  .preset-grid button .pn{font-weight:600;color:var(--ink);display:block}
+  .preset-grid button .pd{display:block;color:var(--dim);font-size:12px;margin-top:5px;line-height:1.4}
+  .preset-grid button.selected{background:var(--acc-soft);border-color:var(--acc)}
+  .preset-grid button.selected .pn{color:var(--acc)}
+
+  /* ===== Basic-mode compact density (Pro keeps default sizes) ===== */
+  #mode-normal h2{font-size:17px;margin:0 0 10px}
+  #mode-normal h3{font-size:14px;margin:12px 0 6px}
+  #mode-normal p{font-size:13.5px;line-height:1.55}
+  #mode-normal .sub{font-size:12.5px}
+  #mode-normal ul{font-size:13.5px;line-height:1.6}
+  #mode-normal .card{padding:16px}
+  #mode-normal .stat .v{font-size:16px}
+  #mode-normal .stat .k{font-size:10.5px}
+  #mode-normal .slider{margin:6px 0}
+  #mode-normal .slider label{font-size:12px}
+  #mode-normal .slider .val{font-size:12px}
+  #mode-normal .preset-grid button{padding:11px 12px;font-size:13px}
+  #mode-normal .preset-grid button .pd{font-size:11px;margin-top:3px}
+  #mode-normal .callout{font-size:12.5px;padding:9px 11px}
+  #mode-normal .quiz .q{font-size:13.5px;margin-bottom:7px}
+  #mode-normal .quiz button{font-size:12px;padding:6px 10px}
+  #mode-normal .lesson-nav button{padding:6px 11px;font-size:12.5px}
+  #mode-normal .advanced-toggle{font-size:12px;padding:5px 10px;margin:6px 0 2px}
+  #mode-normal .seg-toggle button{padding:8px 12px;font-size:13px}
+  #mode-normal .legend{font-size:11px}
+
+  /* ===== Position list ===== */
   .pos-list table{width:100%;border-collapse:collapse}
-  .pos-list th,.pos-list td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
-  .pos-list th{color:var(--dim);font-weight:500}
-  .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#0a0d12;border:1px solid var(--line);padding:10px;border-radius:6px;font-size:13px;overflow-x:auto}
-  .heatmap-legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);margin-top:5px}
-  .heatmap-bar{flex:1;height:10px;background:linear-gradient(to right,#1f2530,#bc8cff,#d29922,#3fb950);border-radius:2px}
-  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--acc);color:var(--ink);padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99}
-  .toast.show{opacity:1}
+  .pos-list th,.pos-list td{padding:9px 12px;border-bottom:1px solid var(--line-soft);text-align:left;font-size:13px}
+  .pos-list th{color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+  .pos-list tr:hover td{background:var(--surface-2)}
+
+  /* ===== Formula ===== */
+  .formula{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Code",monospace;background:var(--surface-2);border:1px solid var(--line-soft);padding:13px 15px;border-radius:var(--radius-xs);font-size:13px;overflow-x:auto;color:var(--ink-soft)}
+
+  /* ===== Heatmap legend ===== */
+  .heatmap-legend{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--dim);margin-top:8px}
+  .heatmap-bar{flex:1;height:8px;background:linear-gradient(to right,var(--surface-3),var(--purple),var(--yellow),var(--green));border-radius:4px}
+
+  /* ===== Toast ===== */
+  .toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface);color:var(--ink);padding:12px 20px;border-radius:var(--radius-pill);font-size:13px;font-weight:500;opacity:0;transition:all .35s var(--ease-spring);pointer-events:none;z-index:99;box-shadow:var(--shadow-lg);letter-spacing:-.01em}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.success{color:var(--green)} .toast.error{color:var(--red)}
+
+  /* ===== Mode section transitions ===== */
   .mode-section{display:none}
-  .mode-section.active{display:block}
+  .mode-section.active{display:block;animation:fadeUp .35s var(--ease)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ===== Drag hint ===== */
+  .drag-hint{font-size:11px;color:var(--yellow);margin-top:8px;display:flex;align-items:center;gap:5px;font-weight:500}
+  .drag-hint::before{content:"◉";font-size:13px}
+
+  /* ===== Market event buttons ===== */
+  .event-row{display:flex;gap:6px;flex-wrap:wrap}
+  .event-btn{padding:7px 12px;font-size:12px;border-radius:var(--radius-pill);background:var(--surface-2);border:1px solid transparent;display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:500;transition:all .2s var(--ease);letter-spacing:-.01em}
+  .event-btn:hover{background:var(--surface-3);transform:translateY(-1px)}
+  .event-btn:disabled{opacity:.5;cursor:default;transform:none}
+  .event-btn .icon{font-size:13px}
+  .event-btn.active{background:var(--acc);color:#fff;border-color:transparent}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-<h1>Options Playground</h1>
-<p class="sub">Learn how options work by dragging sliders, watching payoff curves, and simulating time passing. Start in Basic mode; switch to Pro for Greeks, surfaces, and Monte Carlo.</p>
-
-<div class="mode-tabs" id="modeTabs">
-  <button data-mode="normal" class="active">Basic <span class="badge">beginner</span></button>
-  <button data-mode="pro">Pro <span class="badge">advanced</span></button>
+<div class="app-header">
+  <div class="header-row">
+    <div>
+      <h1>Options <span class="accent">Playground</span></h1>
+      <p class="tagline">Learn how options work by dragging sliders, watching payoff curves, and simulating time passing. Start in Basic mode; switch to Pro for Greeks, surfaces, and Monte Carlo.</p>
+    </div>
+    <div class="header-controls">
+      <button class="theme-toggle" id="themeBtn" title="Toggle theme">🌙</button>
+    </div>
+  </div>
+  <div class="segmented mode-tabs" id="modeTabs">
+    <button data-mode="normal" class="active">Basic <span class="badge">beginner</span></button>
+    <button data-mode="pro">Pro <span class="badge">advanced</span></button>
+  </div>
 </div>
 
 <!-- ====================================================== -->
@@ -163,14 +311,15 @@
       <div class="card">
         <h2 style="margin-top:0">Payoff diagram</h2>
         <svg id="npg_payoff" viewBox="0 0 460 280"></svg>
+        <div class="drag-hint">Drag the yellow dot to scrub the stock price</div>
         <div class="legend">
           <span><i style="background:var(--acc)"></i> P&amp;L at expiration</span>
-          <span><i style="background:var(--yellow)"></i> P&amp;L today</span>
+          <span><i style="background:var(--yellow)"></i> Drag spot</span>
           <span><i style="background:var(--purple)"></i> Strike</span>
         </div>
         <div class="callout" id="npg_callout"></div>
         <div class="callout info">
-          <b>How to read this:</b> the blue line shows what you'd make or lose at expiration for every possible stock price. Above the dashed line = profit; below = loss. The yellow line is where you'd be today.
+          <b>How to read this:</b> the blue line shows what you'd make or lose at expiration for every possible stock price. Above the dashed line = profit; below = loss. Drag the yellow dot to see your P&amp;L at any ending stock price.
         </div>
       </div>
     </div>
@@ -237,7 +386,7 @@
   <div class="tabs" id="proTabs">
     <button data-tab="p-learn" class="active">Learn</button>
     <button data-tab="p-playground">Playground</button>
-    <button data-tab="p-surfaces">Surfaces</button>
+    <button data-tab="p-ivcrush">IV Crush</button>
     <button data-tab="p-simulator">Monte Carlo</button>
     <button data-tab="p-strategies">Strategies</button>
     <button data-tab="p-glossary">Glossary</button>
@@ -287,56 +436,95 @@
           <div class="greek"><div class="k">Vega</div><div class="v" id="pg_vega">—</div><div class="desc">$/1%vol</div></div>
           <div class="greek"><div class="k">Rho</div><div class="v" id="pg_rho">—</div><div class="desc">$/1%r</div></div>
         </div>
+        <h3>Market events</h3>
+        <p class="sub" style="font-size:12px;margin:4px 0 8px">Fire an event to watch a ~20-day market path play out. The option's price, Greeks, and your P&amp;L update live as the path ticks forward.</p>
+        <div class="event-row" id="pg_events"></div>
       </div>
       <div class="card">
         <h2 style="margin-top:0">Payoff &amp; P&amp;L curve</h2>
         <svg id="pg_payoff" viewBox="0 0 460 280"></svg>
         <div class="legend">
           <span><i style="background:var(--acc)"></i> At expiration</span>
-          <span><i style="background:var(--yellow)"></i> Today</span>
+          <span><i style="background:var(--yellow)"></i> Today / drag spot</span>
           <span><i style="background:var(--purple)"></i> Strike</span>
         </div>
         <div class="callout" id="pg_callout"></div>
+        <div id="pg_sim_panel" style="display:none;margin-top:14px">
+          <h3 style="margin-top:0">Live path</h3>
+          <svg id="pg_path" viewBox="0 0 460 180"></svg>
+          <div class="stats">
+            <div class="stat"><div class="k">Day</div><div class="v" id="pg_sim_day">0</div></div>
+            <div class="stat"><div class="k">Spot</div><div class="v" id="pg_sim_spot">—</div></div>
+            <div class="stat"><div class="k">IV</div><div class="v" id="pg_sim_iv">—</div></div>
+            <div class="stat"><div class="k">Option price</div><div class="v" id="pg_sim_price">—</div></div>
+            <div class="stat"><div class="k">P&amp;L per share</div><div class="v" id="pg_sim_pnl">—</div></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="primary" id="pg_sim_play">▶ Play</button>
+            <button class="ghost" id="pg_sim_pause">⏸ Pause</button>
+            <button class="ghost" id="pg_sim_reset">↺ Reset</button>
+            <button class="ghost" id="pg_sim_close" style="border-color:var(--yellow);color:var(--yellow)">Close position</button>
+          </div>
+          <p class="sub" style="font-size:11px;margin-top:8px">"Close position" sells at the current option value (mid), freezing your realized P&amp;L. The path keeps ticking so you can compare selling vs holding.</p>
+          <div id="pg_sim_msg" class="callout" style="display:none;margin-top:10px"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="tab-p-surfaces" style="display:none">
-    <div class="card">
-      <h2 style="margin-top:0">Option price &amp; Greeks as surfaces</h2>
-      <p class="sub">Each cell is one option: spot (x-axis) × days to expiration (y-axis). Color = the metric value. Spot what happens to price/delta/gamma/theta/vega as you move through the surface.</p>
-      <div class="grid cols-2">
-        <div>
-          <div class="slider"><label>Type</label>
-            <select id="sf_type" style="width:100%"><option value="call">Call</option><option value="put">Put</option></select>
-            <span></span></div>
-          <div class="slider"><label>Strike K</label>
-            <input type="range" id="sf_K" min="50" max="200" step="1" value="100">
-            <span class="val" id="sf_K_v">$100</span></div>
-          <div class="slider"><label>Volatility σ</label>
-            <input type="range" id="sf_v" min="0.05" max="1" step="0.01" value="0.30">
-            <span class="val" id="sf_v_v">30%</span></div>
-          <div class="slider"><label>Rate r</label>
-            <input type="range" id="sf_r" min="0" max="0.1" step="0.001" value="0.04">
-            <span class="val" id="sf_r_v">4.0%</span></div>
-          <div class="slider"><label>Metric</label>
-            <select id="sf_metric" style="width:100%">
-              <option value="price">Price</option>
-              <option value="delta">Delta</option>
-              <option value="gamma">Gamma</option>
-              <option value="theta">Theta</option>
-              <option value="vega">Vega</option>
-            </select>
-            <span></span></div>
+  <div id="tab-p-ivcrush" style="display:none">
+    <div class="grid cols-2">
+      <div class="card">
+        <h2 style="margin-top:0">IV Crush — the earnings trap</h2>
+        <p class="sub" style="margin-top:0">Before a binary event (earnings, FDA, Fed), uncertainty is high — so implied volatility (IV) is high, and that makes options expensive. The moment the event resolves, the uncertainty evaporates: IV collapses, and the option <i>loses value even if you called the direction right</i>.</p>
+        <p class="sub">Pick a scenario, press Play, and watch the 3-phase story unfold.</p>
+        <div class="scenario-row" id="ivc_scenarios" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0"></div>
+        <div class="row" style="margin-top:10px;align-items:center">
+          <button class="primary" id="ivc_play">▶ Play</button>
+          <button class="ghost" id="ivc_reset">↺ Reset</button>
+          <span class="sub" id="ivc_scn_label" style="margin-left:auto;font-size:12px"></span>
         </div>
-        <div>
-          <svg id="sf_heat" viewBox="0 0 460 280"></svg>
-          <div class="heatmap-legend">
-            <span id="sf_lo">low</span>
-            <div class="heatmap-bar"></div>
-            <span id="sf_hi">high</span>
+        <div class="ivc-timeline" id="ivc_timeline" style="display:flex;gap:4px;margin-top:14px">
+          <div class="ivc-phase" data-ph="1" style="flex:1;padding:8px 6px;border-radius:6px;border:1px solid var(--gridLine);text-align:center;font-size:11px;line-height:1.3">
+            <div style="font-weight:600;color:var(--dim)">① Pre-earnings</div>
+            <div class="ivc-phase-sub" style="margin-top:2px">High IV · price expensive</div>
           </div>
-          <div class="callout" id="sf_callout"></div>
+          <div class="ivc-phase" data-ph="2" style="flex:1;padding:8px 6px;border-radius:6px;border:1px solid var(--gridLine);text-align:center;font-size:11px;line-height:1.3">
+            <div style="font-weight:600;color:var(--dim)">② Earnings</div>
+            <div class="ivc-phase-sub" style="margin-top:2px">Spot gaps · delta moves</div>
+          </div>
+          <div class="ivc-phase" data-ph="3" style="flex:1;padding:8px 6px;border-radius:6px;border:1px solid var(--gridLine);text-align:center;font-size:11px;line-height:1.3">
+            <div style="font-weight:600;color:var(--dim)">③ IV crush</div>
+            <div class="ivc-phase-sub" style="margin-top:2px">IV falls · price falls</div>
+          </div>
+        </div>
+        <div class="ivc-live" style="margin-top:14px;padding:12px;border-radius:8px;background:var(--panel);border:1px solid var(--gridLine)">
+          <div class="sub" style="font-size:11px;margin-bottom:6px;color:var(--dim)">Live option price</div>
+          <div style="display:flex;align-items:baseline;gap:10px">
+            <span id="ivc_live_price" style="font-size:28px;font-weight:700">$—</span>
+            <span id="ivc_live_change" class="v" style="font-size:13px">—</span>
+          </div>
+          <div class="ivc-live-decomp" id="ivc_live_decomp" style="margin-top:8px;font-size:11px;display:flex;flex-direction:column;gap:3px"></div>
+        </div>
+        <div class="stats" style="margin-top:12px">
+          <div class="stat"><div class="k">Option</div><div class="v" id="ivc_opt" style="font-size:13px">—</div></div>
+          <div class="stat"><div class="k">IV now</div><div class="v" id="ivc_ivs" style="font-size:13px">—</div></div>
+          <div class="stat"><div class="k">Spot now</div><div class="v" id="ivc_mv" style="font-size:13px">—</div></div>
+        </div>
+        <div class="callout" id="ivc_callout" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Option price vs spot — watch the cause &amp; effect</h2>
+        <svg id="ivc_chart" viewBox="0 0 460 280"></svg>
+        <div class="legend">
+          <span><i style="background:var(--acc)"></i> Pre-earnings curve (high IV)</span>
+          <span><i style="background:var(--yellow)"></i> Post-crush curve (low IV)</span>
+          <span><i style="background:var(--purple)"></i> Strike</span>
+          <span><i style="background:var(--today)"></i> Current spot &amp; price</span>
+        </div>
+        <div class="ivc-bar-wrap" style="margin-top:14px">
+          <div class="sub" style="font-size:11px;margin-bottom:4px">Why the price changed — builds up live as the phases run</div>
+          <div class="ivc-bars" id="ivc_bars" style="display:flex;flex-direction:column;gap:6px"></div>
         </div>
       </div>
     </div>
@@ -370,21 +558,33 @@
           <span class="val" id="sim_n_v">60</span></div>
         <div class="slider"><label>Price paid</label>
           <input type="number" id="sim_paid" step="0.01" value="3.50" style="width:100%">
-          <span></span></div>
-        <div class="row" style="margin-top:10px">
-          <button id="sim_run" class="primary">▶ Run simulation</button>
-          <button id="sim_clear" class="ghost">Clear</button>
+          <span class="val" style="font-size:10px;color:var(--dim)">auto-set on run</span></div>
+        <div class="row" style="margin-top:12px">
+          <button id="sim_run" class="primary">▶ Play</button>
+          <button id="sim_pause" class="ghost">⏸ Pause</button>
+          <button id="sim_step" class="ghost">+1d</button>
+          <button id="sim_reset" class="ghost">↺ Reset</button>
         </div>
+        <div class="row" style="margin-top:8px;align-items:center">
+          <label class="sub" style="font-size:12px;margin:0">Speed</label>
+          <div class="segmented" id="sim_speed" style="font-size:11px">
+            <button data-speed="0.5">½×</button>
+            <button data-speed="1" class="active">1×</button>
+            <button data-speed="2">2×</button>
+            <button data-speed="4">4×</button>
+          </div>
+        </div>
+        <p class="sub" style="font-size:11px;margin-top:10px">Watch <b>N</b> paths tick forward day-by-day. The distribution histogram updates live as each path progresses. Payoff is computed at the current day (not final) so you can see how the distribution shifts as time passes and spot moves.</p>
       </div>
       <div class="card">
         <h2 style="margin-top:0">Results</h2>
-        <svg id="sim_paths" viewBox="0 0 460 220"></svg>
-        <div class="stats">
+        <div class="stats" style="margin-top:0">
+          <div class="stat"><div class="k">Day</div><div class="v" id="sim_day">0 / 0</div></div>
           <div class="stat"><div class="k">Avg payoff</div><div class="v" id="sim_avgpay">—</div></div>
           <div class="stat"><div class="k">Avg P&amp;L</div><div class="v" id="sim_avgpnl">—</div></div>
           <div class="stat"><div class="k">% profitable</div><div class="v" id="sim_pct">—</div></div>
-          <div class="stat"><div class="k">Max / Min</div><div class="v" id="sim_range" style="font-size:13px">—</div></div>
         </div>
+        <svg id="sim_paths" viewBox="0 0 460 220" style="margin-top:8px"></svg>
         <svg id="sim_dist" viewBox="0 0 460 160" style="margin-top:8px"></svg>
         <div class="legend"><span><i style="background:var(--green)"></i> Profit</span><span><i style="background:var(--red)"></i> Loss</span><span><i style="background:var(--acc);border-top:1px dashed var(--acc)"></i> Median</span></div>
       </div>
@@ -425,7 +625,7 @@
           </div>
         </div>
         <div class="pos-list">
-          <table><thead><tr><th>Type</th><th>Pos</th><th>Strike</th><th>Qty</th><th></th></tr></thead>
+          <table><thead><tr><th>Type</th><th>Pos</th><th>Strike</th><th>Qty</th><th>Δ</th><th>γ</th><th>θ</th><th>ν</th><th></th></tr></thead>
           <tbody id="str_legs"></tbody></table>
         </div>
         <h3>Market</h3>
@@ -444,15 +644,43 @@
           <div class="stat"><div class="k">Max gain</div><div class="v" id="str_maxgain">—</div></div>
           <div class="stat"><div class="k">Breakeven(s)</div><div class="v" id="str_be" style="font-size:12px">—</div></div>
         </div>
+        <div class="stats" style="margin-top:8px">
+          <div class="stat"><div class="k">Portfolio Δ</div><div class="v" id="str_pdelta" style="font-size:13px">—</div></div>
+          <div class="stat"><div class="k">Portfolio γ</div><div class="v" id="str_pgamma" style="font-size:13px">—</div></div>
+          <div class="stat"><div class="k">Portfolio θ</div><div class="v" id="str_ptheta" style="font-size:13px">—</div></div>
+          <div class="stat"><div class="k">Portfolio ν</div><div class="v" id="str_pvega" style="font-size:13px">—</div></div>
+        </div>
+        <h3>Market events</h3>
+        <p class="sub" style="font-size:12px;margin:4px 0 8px">Fire an event to watch a ~20-day path play out against your strategy. Portfolio P&amp;L updates live.</p>
+        <div class="event-row" id="str_events"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="primary" id="str_random_event">🎲 Random event + market</button>
+        </div>
       </div>
       <div class="card">
         <h2 style="margin-top:0">Payoff</h2>
         <svg id="str_payoff" viewBox="0 0 460 280"></svg>
         <div class="legend">
           <span><i style="background:var(--acc)"></i> At expiration</span>
-          <span><i style="background:var(--yellow)"></i> Today</span>
+          <span><i style="background:var(--yellow)"></i> Today / drag spot</span>
         </div>
         <div class="callout" id="str_callout"></div>
+        <div id="str_sim_panel" style="display:none;margin-top:14px">
+          <h3 style="margin-top:0">Live path</h3>
+          <svg id="str_path" viewBox="0 0 460 180"></svg>
+          <div class="stats">
+            <div class="stat"><div class="k">Day</div><div class="v" id="str_sim_day">0</div></div>
+            <div class="stat"><div class="k">Spot</div><div class="v" id="str_sim_spot">—</div></div>
+            <div class="stat"><div class="k">IV</div><div class="v" id="str_sim_iv">—</div></div>
+            <div class="stat"><div class="k">Portfolio P&amp;L</div><div class="v" id="str_sim_pnl">—</div></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="primary" id="str_sim_play">▶ Play</button>
+            <button class="ghost" id="str_sim_pause">⏸ Pause</button>
+            <button class="ghost" id="str_sim_reset">↺ Reset</button>
+          </div>
+          <div id="str_sim_msg" class="callout" style="display:none;margin-top:10px"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -468,9 +696,54 @@
 
 </div>
 <div class="toast" id="toast"></div>
-<script src="engine.js"></script>
+<script src="engine.js?v=12"></script>
 <script>
 "use strict";
+
+/* ========= Theme ========= */
+/* Chart color palette — updated on theme change. Declared first so the IIFE can use it. */
+let CC = {};
+function updateCC(){
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  CC = {
+    gridLine: dark ? '#2c2c2e' : '#e8e8ed',
+    dim:      dark ? '#98989d' : '#86868b',
+    acc:      dark ? '#0a84ff' : '#0071e3',
+    today:    dark ? '#ffd60a' : '#ff9f0a',
+    strike:   dark ? '#bf5af2' : '#af52de',
+    ink:      dark ? '#e6edf3' : '#1d1d1f',
+    green:    dark ? '#30d158' : '#34c759',
+    red:      dark ? '#ff453a' : '#ff3b30',
+    gainFill: dark ? 'rgba(48,209,89,0.14)' : 'rgba(52,199,89,0.10)',
+    lossFill: dark ? 'rgba(255,69,58,0.14)' : 'rgba(255,59,48,0.10)'
+  };
+}
+function updateThemeBtn(){
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = dark ? '☀️' : '🌙';
+}
+(function initTheme(){
+  const saved = localStorage.getItem('opg_theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  else document.documentElement.setAttribute('data-theme', 'light');
+  updateThemeBtn();
+  updateCC();
+})();
+document.getElementById('themeBtn').addEventListener('click', ()=>{
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const next = dark ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('opg_theme', next);
+  updateThemeBtn();
+  updateCC();
+  // re-render charts so colors update
+  if (typeof nUpdatePlayground === 'function') nUpdatePlayground();
+  if (typeof pUpdatePlayground === 'function') pUpdatePlayground();
+  if (typeof ivcRender === 'function') ivcRender();
+  if (typeof updateStrategy === 'function') updateStrategy();
+  if (typeof nResetSimulator === 'function') nUpdateSimDisplay && nUpdateSimDisplay();
+});
 
 /* ========= Math (inlined fallback if engine.js missing) ========= */
 if (typeof bs !== 'function') {
@@ -523,13 +796,13 @@ if (typeof bs !== 'function') {
     const yPx=y=>padT+(yMax-y)/(yMax-yMin)*ih;
     const parts=[];
     const yT=niceTicks(yMin,yMax,5);
-    yT.forEach(y=>{const py=yPx(y);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="#21262d"/>`);parts.push(`<text x="${padL-6}" y="${py+3}" text-anchor="end" fill="#8b949e" font-size="10">${formatTick(y)}</text>`);});
+    yT.forEach(y=>{const py=yPx(y);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="${CC.gridLine}"/>`);parts.push(`<text x="${padL-6}" y="${py+3}" text-anchor="end" fill="${CC.dim}" font-size="10">${formatTick(y)}</text>`);});
     const xT=niceTicks(xMin,xMax,6);
-    xT.forEach(x=>{const px=xPx(x);parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#21262d"/>`);parts.push(`<text x="${px}" y="${H-padB+14}" text-anchor="middle" fill="#8b949e" font-size="10">$${Math.round(x)}</text>`);});
+    xT.forEach(x=>{const px=xPx(x);parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="${CC.gridLine}"/>`);parts.push(`<text x="${px}" y="${H-padB+14}" text-anchor="middle" fill="${CC.dim}" font-size="10">$${Math.round(x)}</text>`);});
     if(yMin<0&&yMax>0){const py=yPx(0);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="#6e7681" stroke-dasharray="2 2"/>`);}
-    if(opts.strikeMarker!==undefined){const px=xPx(opts.strikeMarker);parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#bc8cff" stroke-dasharray="3 3"/>`);parts.push(`<text x="${px+4}" y="${padT+10}" fill="#bc8cff" font-size="10">K=${opts.strikeMarker}</text>`);}
-    if(opts.spotMarker!==undefined){const px=xPx(opts.spotMarker);parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#d29922"/>`);if(opts.fExp)parts.push(`<circle cx="${px}" cy="${yPx(opts.fExp(opts.spotMarker))}" r="4" fill="#d29922"/>`);}
-    (opts.breakevens||[]).forEach(be=>{if(be<xMin||be>xMax)return;const px=xPx(be);parts.push(`<circle cx="${px}" cy="${yPx(0)}" r="3.5" fill="#58a6ff"/>`);parts.push(`<text x="${px+5}" y="${yPx(0)-6}" fill="#58a6ff" font-size="10">BE</text>`);});
+    if(opts.strikeMarker!==undefined){const px=xPx(opts.strikeMarker);parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="${CC.strike}" stroke-dasharray="3 3"/>`);parts.push(`<text x="${px+4}" y="${padT+10}" fill="${CC.strike}" font-size="10">K=${opts.strikeMarker}</text>`);}
+    if(opts.spotMarker!==undefined){const px=xPx(opts.spotMarker);parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="${CC.today}"/>`);if(opts.fExp)parts.push(`<circle cx="${px}" cy="${yPx(opts.fExp(opts.spotMarker))}" r="4" fill="${CC.today}"/>`);}
+    (opts.breakevens||[]).forEach(be=>{if(be<xMin||be>xMax)return;const px=xPx(be);parts.push(`<circle cx="${px}" cy="${yPx(0)}" r="3.5" fill="${CC.acc}"/>`);parts.push(`<text x="${px+5}" y="${yPx(0)-6}" fill="${CC.acc}" font-size="10">BE</text>`);});
     if(opts.fExp){
       if(opts.fillExp!==false){
         const Np=180;let gD='',lD='';
@@ -538,10 +811,10 @@ if (typeof bs !== 'function') {
         parts.push(`<path d="${gD}" fill="rgba(63,185,80,0.10)"/><path d="${lD}" fill="rgba(248,81,73,0.10)"/>`);
       }
       const Np=180;let d='';for(let i=0;i<=Np;i++){const x=xMin+(xMax-xMin)*i/Np;const y=opts.fExp(x);if(isNaN(y))continue;d+=(i===0?'M':'L')+xPx(x).toFixed(1)+' '+yPx(y).toFixed(1)+' ';}
-      parts.push(`<path d="${d}" fill="none" stroke="#58a6ff" stroke-width="2.4"/>`);
+      parts.push(`<path d="${d}" fill="none" stroke="${CC.acc}" stroke-width="2.4"/>`);
     }
-    if(opts.fToday){const Np=180;let d='';for(let i=0;i<=Np;i++){const x=xMin+(xMax-xMin)*i/Np;const y=opts.fToday(x);if(isNaN(y))continue;d+=(i===0?'M':'L')+xPx(x).toFixed(1)+' '+yPx(y).toFixed(1)+' ';}parts.push(`<path d="${d}" fill="none" stroke="#d29922" stroke-width="1.6" stroke-dasharray="5 3"/>`);}
-    parts.push(`<text x="${padL}" y="${H-4}" fill="#8b949e" font-size="10">Spot at expiration →</text>`);
+    if(opts.fToday){const Np=180;let d='';for(let i=0;i<=Np;i++){const x=xMin+(xMax-xMin)*i/Np;const y=opts.fToday(x);if(isNaN(y))continue;d+=(i===0?'M':'L')+xPx(x).toFixed(1)+' '+yPx(y).toFixed(1)+' ';}parts.push(`<path d="${d}" fill="none" stroke="${CC.today}" stroke-width="1.6" stroke-dasharray="5 3"/>`);}
+    parts.push(`<text x="${padL}" y="${H-4}" fill="${CC.dim}" font-size="10">Spot at expiration →</text>`);
     svg.innerHTML=parts.join('');
   };
   window.niceTicks = function(lo,hi,n){const range=hi-lo;if(range<=0)return[lo];const step0=range/n;const mag=Math.pow(10,Math.floor(Math.log10(step0)));const norm=step0/mag;let step;if(norm<1.5)step=1;else if(norm<3)step=2;else if(norm<7)step=5;else step=10;step*=mag;const start=Math.ceil(lo/step)*step;const out=[];for(let v=start;v<=hi+1e-9;v+=step)out.push(Math.round(v*100)/100);return out;};
@@ -558,7 +831,7 @@ modeTabs.forEach(b=>{
     $('#mode-'+b.dataset.mode).classList.add('active');
     // refresh whatever's visible
     if (b.dataset.mode==='normal') { nUpdatePlayground(); }
-    else { pUpdatePlayground(); updateSurface(); updateStrategy(); }
+    else { pUpdatePlayground(); updateStrategy(); }
   });
 });
 
@@ -576,7 +849,7 @@ function bindSubTabs(containerId){
       // trigger refreshes
       if (b.dataset.tab==='n-playground') nUpdatePlayground();
       if (b.dataset.tab==='p-playground') pUpdatePlayground();
-      if (b.dataset.tab==='p-surfaces') updateSurface();
+      if (b.dataset.tab==='p-ivcrush') ivcRender();
       if (b.dataset.tab==='p-strategies') updateStrategy();
       if (b.dataset.tab==='n-simulator') nResetSimulator();
     });
@@ -821,7 +1094,6 @@ const PRO_LESSONS = [
       <div class="greek"><div class="k">Rho</div><div style="font-size:18px">ρ</div><div class="desc">dP/dr</div></div>
     </div>
     <p>Delta ≈ probability of expiring ITM. Gamma peaks ATM near expiration (why short-dated ATM options are so volatile). Theta is negative for longs. Vega is long for longs.</p>
-    <p>Open <span class="pill">Surfaces</span> to see each Greek as a heatmap across spot × time.</p>
     ${quiz('A call has delta 0.40. Stock rises $2. Option price change?',
       ['+$0.40','+$0.80','+$2.00','+$0.20'], 1, 'ΔP ≈ delta × ΔS = 0.40 × 2 = +$0.80.')}
     ${quiz('An ATM call typically has delta closest to:',
@@ -992,8 +1264,11 @@ function presetToOption(p){
   if(p==='short_put')return{type:'put',pos:'short'};
 }
 document.querySelectorAll('#tab-n-playground .preset-grid button').forEach(b=>{
-  b.addEventListener('click',()=>{ npg.preset=b.dataset.preset; nUpdatePlayground(); });
+  b.addEventListener('click',()=>{ npg.preset=b.dataset.preset; markPreset(); nUpdatePlayground(); });
 });
+function markPreset(){
+  document.querySelectorAll('#tab-n-playground .preset-grid button').forEach(b=>b.classList.toggle('selected', b.dataset.preset===npg.preset));
+}
 function nBind(id,key,fmt,transform){
   const el=$('#'+id), lbl=$('#'+id+'_v');
   const upd=()=>{ npg[key]=transform?transform(el.value):+el.value; lbl.textContent=fmt(npg[key]); nUpdatePlayground(); };
@@ -1017,7 +1292,26 @@ function nUpdatePlayground(){
   $('#npg_timeval').textContent=money(r.price-intr);
   const itmEl=$('#npg_itm'); itmEl.textContent=itm?'ITM':'OTM'; itmEl.className='v '+(itm?'pos':'neg');
   const xMin=Math.max(20,npg.K*0.5), xMax=npg.K*1.5;
-  drawPayoff({id:'npg_payoff',xMin,xMax,fExp,fToday,fillExp:true,strikeMarker:npg.K,spotMarker:npg.S,breakevens:[be]});
+  // onDrag: update the Spot slider + stats live, WITHOUT re-rendering the chart
+  // (re-rendering would destroy the drag handle mid-drag).
+  const onDrag=(newS)=>{
+    npg.S = Math.round(newS);
+    const elS = document.getElementById('npg_S');
+    const lblS = document.getElementById('npg_S_v');
+    if (elS) elS.value = npg.S;
+    if (lblS) lblS.textContent = '$'+npg.S;
+    // recompute stats only
+    const r2 = bs(opt.type, npg.S, npg.K, npg.t, npg.v, 0.04);
+    const intr2 = intrinsic(opt.type, npg.S, npg.K);
+    $('#npg_price').textContent = money(r2.price);
+    $('#npg_intrinsic').textContent = money(intr2);
+    $('#npg_timeval').textContent = money(r2.price-intr2);
+    const itm2 = (opt.type==='call'&&npg.S>npg.K)||(opt.type==='put'&&npg.S<npg.K);
+    const itmEl2 = $('#npg_itm');
+    itmEl2.textContent = itm2?'ITM':'OTM';
+    itmEl2.className = 'v '+(itm2?'pos':'neg');
+  };
+  drawPayoff({id:'npg_payoff',xMin,xMax,fExp,fToday,fillExp:true,strikeMarker:npg.K,spotMarker:npg.S,breakevens:[be],onDrag});
   const c=$('#npg_callout');
   const labels={
     long_call:`📈 Long call: pay <b>${money(premiumPaid)}</b> for the right to buy at $${npg.K}. Breakeven <b>$${be.toFixed(2)}</b>. Max loss = ${money(premiumPaid)}.`,
@@ -1027,6 +1321,7 @@ function nUpdatePlayground(){
   };
   c.innerHTML=labels[npg.preset];
 }
+markPreset();
 nUpdatePlayground();
 
 /* ========= Basic Simulator ========= */
@@ -1063,6 +1358,12 @@ function nResetSimulator(){
   nsim.closed=false; nsim.salePrice=null; nsim.saleDay=null;
   const v0=bs(nsim.type,nsim.S0,nsim.K,nsim.t,nsim.v,0.04).price;
   nsim.optPath=[v0];
+  // Set "Price paid" to the theoretical entry price so P&L is measured against
+  // what the option was actually worth when you entered, not a stale default.
+  // The user can still override this via the input field.
+  nsim.paid = +v0.toFixed(2);
+  const paidInput = document.getElementById('nsim_paid');
+  if (paidInput) paidInput.value = nsim.paid.toFixed(2);
   nUpdateSimDisplay();
 }
 // Sell the option now at the current option value, recording the realized P&L.
@@ -1223,35 +1524,35 @@ function nDrawSimChart(){
   let parts=[];
   parts.push(`<defs><clipPath id="nsimClip"><rect x="${padL}" y="${padT}" width="${iw}" height="${ih}"/></clipPath></defs>`);
   // Grid + y labels (drawn outside the clip so they stay crisp)
-  niceTicks(sMin,sMax,4).forEach(v=>{const py=sY(v);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="#21262d"/>`);parts.push(`<text x="${padL-5}" y="${py+3}" text-anchor="end" fill="#8b949e" font-size="10">${formatTick(v)}</text>`);});
+  niceTicks(sMin,sMax,4).forEach(v=>{const py=sY(v);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="${CC.gridLine}"/>`);parts.push(`<text x="${padL-5}" y="${py+3}" text-anchor="end" fill="${CC.dim}" font-size="10">${formatTick(v)}</text>`);});
   // Clipped group for the paths + markers
   parts.push(`<g clip-path="url(#nsimClip)">`);
   let d1='';nsim.path.forEach((v,i)=>{d1+=(i===0?'M':'L')+xPx(i).toFixed(1)+' '+sY(v).toFixed(1)+' ';});
-  parts.push(`<path d="${d1}" fill="none" stroke="#e6edf3" stroke-width="1.8"/>`);
+  parts.push(`<path d="${d1}" fill="none" stroke="${CC.ink}" stroke-width="1.8"/>`);
   let d2='';nsim.optPath.forEach((v,i)=>{d2+=(i===0?'M':'L')+xPx(i).toFixed(1)+' '+oY(v).toFixed(1)+' ';});
-  parts.push(`<path d="${d2}" fill="none" stroke="#58a6ff" stroke-width="2"/>`);
+  parts.push(`<path d="${d2}" fill="none" stroke="${CC.acc}" stroke-width="2"/>`);
   const lastI=nsim.path.length-1;
-  parts.push(`<circle cx="${xPx(lastI)}" cy="${sY(nsim.path[lastI])}" r="3.5" fill="#e6edf3"/>`);
-  parts.push(`<circle cx="${xPx(lastI)}" cy="${oY(nsim.optPath[lastI])}" r="3.5" fill="#58a6ff"/>`);
+  parts.push(`<circle cx="${xPx(lastI)}" cy="${sY(nsim.path[lastI])}" r="3.5" fill="${CC.ink}"/>`);
+  parts.push(`<circle cx="${xPx(lastI)}" cy="${oY(nsim.optPath[lastI])}" r="3.5" fill="${CC.acc}"/>`);
   // Sale marker — vertical line + diamond where the user sold early.
   // The x position is the sale DAY (frozen), not the current day, so the
   // marker stays where the sale happened as the path keeps growing past it.
   if(nsim.closed && nsim.saleDay!==null){
     const saleX = xPxDay(nsim.saleDay);
-    parts.push(`<line x1="${saleX}" y1="${padT}" x2="${saleX}" y2="${H-padB}" stroke="#d29922" stroke-width="1.5"/>`);
-    parts.push(`<polygon points="${saleX},${padT+2} ${saleX-5},${padT-6} ${saleX+5},${padT-6}" fill="#d29922"/>`);
+    parts.push(`<line x1="${saleX}" y1="${padT}" x2="${saleX}" y2="${H-padB}" stroke="${CC.today}" stroke-width="1.5"/>`);
+    parts.push(`<polygon points="${saleX},${padT+2} ${saleX-5},${padT-6} ${saleX+5},${padT-6}" fill="${CC.today}"/>`);
   }
   parts.push(`</g>`);
   // Labels OUTSIDE the clip so they're never cut off
   const kY=sY(nsim.K);
-  parts.push(`<line x1="${padL}" y1="${kY}" x2="${W-padR}" y2="${kY}" stroke="#bc8cff" stroke-dasharray="3 3"/>`);
-  parts.push(`<text x="${W-padR-2}" y="${kY-3}" text-anchor="end" fill="#bc8cff" font-size="10">K=$${nsim.K}</text>`);
+  parts.push(`<line x1="${padL}" y1="${kY}" x2="${W-padR}" y2="${kY}" stroke="${CC.strike}" stroke-dasharray="3 3"/>`);
+  parts.push(`<text x="${W-padR-2}" y="${kY-3}" text-anchor="end" fill="${CC.strike}" font-size="10">K=$${nsim.K}</text>`);
   if(nsim.closed && nsim.saleDay!==null){
     const saleX = xPxDay(nsim.saleDay);
-    parts.push(`<text x="${saleX+5}" y="${H-padB-4}" fill="#d29922" font-size="10">sold day ${Math.floor(nsim.saleDay)}</text>`);
+    parts.push(`<text x="${saleX+5}" y="${H-padB-4}" fill="${CC.today}" font-size="10">sold day ${Math.floor(nsim.saleDay)}</text>`);
   }
-  parts.push(`<text x="${padL+4}" y="${padT+11}" fill="#e6edf3" font-size="10">— Spot</text>`);
-  parts.push(`<text x="${padL+70}" y="${padT+11}" fill="#58a6ff" font-size="10">— Option value</text>`);
+  parts.push(`<text x="${padL+4}" y="${padT+11}" fill="${CC.ink}" font-size="10">— Spot</text>`);
+  parts.push(`<text x="${padL+70}" y="${padT+11}" fill="${CC.acc}" font-size="10">— Option value</text>`);
   svg.innerHTML=parts.join('');
 }
 nResetSimulator();
@@ -1289,7 +1590,30 @@ function pUpdatePlayground(){
   $('#pg_vega').textContent=num(r.vega*sign,3);
   $('#pg_rho').textContent=num(r.rho*sign,3);
   const xMin=Math.max(20,pg.K*0.5), xMax=pg.K*1.5;
-  drawPayoff({id:'pg_payoff',xMin,xMax,fExp,fToday,fillExp:true,strikeMarker:pg.K,spotMarker:pg.S,breakevens:[be]});
+  const onDrag=(newS)=>{
+    pg.S = Math.round(newS);
+    const elS = document.getElementById('pg_S');
+    const lblS = document.getElementById('pg_S_v');
+    if (elS) elS.value = pg.S;
+    if (lblS) lblS.textContent = '$'+pg.S;
+    // recompute price + greeks only
+    const r2 = bs(pg.type, pg.S, pg.K, pg.t, pg.v, pg.r);
+    const sign2 = pg.pos==='long'?1:-1;
+    const intr2 = intrinsic(pg.type, pg.S, pg.K);
+    $('#pg_price').textContent = money(r2.price);
+    $('#pg_intrinsic').textContent = money(intr2);
+    $('#pg_timeval').textContent = money(r2.price-intr2);
+    const itm2 = (pg.type==='call'&&pg.S>pg.K)||(pg.type==='put'&&pg.S<pg.K);
+    const itmEl2 = $('#pg_itm');
+    itmEl2.textContent = itm2?'ITM':'OTM';
+    itmEl2.className = 'v '+(itm2?'pos':'neg');
+    $('#pg_delta').textContent = num(r2.delta*sign2,3);
+    $('#pg_gamma').textContent = num(r2.gamma,4);
+    $('#pg_theta').textContent = num(r2.theta*sign2,3);
+    $('#pg_vega').textContent = num(r2.vega*sign2,3);
+    $('#pg_rho').textContent = num(r2.rho*sign2,3);
+  };
+  drawPayoff({id:'pg_payoff',xMin,xMax,fExp,fToday,fillExp:true,strikeMarker:pg.K,spotMarker:pg.S,breakevens:[be],onDrag});
   const c=$('#pg_callout');
   if(pg.pos==='long'&&pg.type==='call')c.innerHTML=`Long call: pay ${money(premiumPaid)}, BE=$${be.toFixed(2)}, max loss ${money(premiumPaid)}.`;
   else if(pg.pos==='long'&&pg.type==='put')c.innerHTML=`Long put: pay ${money(premiumPaid)}, BE=$${be.toFixed(2)}, max loss ${money(premiumPaid)}.`;
@@ -1298,61 +1622,543 @@ function pUpdatePlayground(){
 }
 pUpdatePlayground();
 
-/* ========= Pro Surface heatmap ========= */
-const sf={type:'call',K:100,v:0.30,r:0.04,metric:'price'};
-function sfBind(id,key,fmt,transform){
-  const el=$('#'+id), lbl=$('#'+id+'_v');
-  const upd=()=>{ sf[key]=transform?transform(el.value):+el.value; lbl.textContent=fmt(sf[key]); updateSurface(); };
-  el.addEventListener('input',upd);
-}
-$('#sf_type').addEventListener('change',e=>{sf.type=e.target.value;updateSurface();});
-$('#sf_metric').addEventListener('change',e=>{sf.metric=e.target.value;updateSurface();});
-sfBind('sf_K','K',v=>'$'+v);
-sfBind('sf_v','v',v=>(v*100).toFixed(0)+'%',v=>+v);
-sfBind('sf_r','r',v=>(v*100).toFixed(1)+'%',v=>+v);
-function updateSurface(){
-  const svg=$('#sf_heat');
-  if(!svg)return;
-  const W=460,H=280,padL=44,padR=14,padT=14,padB=30;
-  const iw=W-padL-padR,ih=H-padT-padB;
-  const cols=30,rows=20;
-  const xMin=60,xMax=160,tMin=1,tMax=120;
-  const cellW=iw/cols,cellH=ih/rows;
-  let vals=[];let lo=Infinity,hi=-Infinity;
-  for(let r=0;r<rows;r++){
-    for(let c=0;c<cols;c++){
-      const S=xMin+(xMax-xMin)*c/(cols-1);
-      const t=tMax-(tMax-tMin)*r/(rows-1);
-      const v=bs(sf.type,S,sf.K,t,sf.v,sf.r);
-      const val=v[sf.metric];
-      vals.push(val);
-      if(val<lo)lo=val; if(val>hi)hi=val;
+/* ========= Pro Playground: market events ========= */
+/* Renders the event buttons, and on click generates a ~20-day path for that
+   event starting from the current pg state. Animates the path ticking forward,
+   updating the option price, Greeks, and P&L each tick. */
+(function(){
+  const host = document.getElementById('pg_events');
+  if (!host) return;
+  host.innerHTML = Object.entries(MARKET_EVENTS).map(([k,v])=>
+    `<button class="event-btn" data-ev="${k}" title="${v.desc}"><span class="icon">${v.icon}</span>${v.name}</button>`
+  ).join('');
+  const pgSim = {
+    path:null, dayIdx:0, dayF:0, timer:null, running:false, closed:false, entryPrice:null,
+    eventKey:null
+  };
+  host.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      if (pgSim.timer){ clearTimeout(pgSim.timer); pgSim.timer=null; }
+      pgSim.eventKey = b.dataset.ev;
+      host.querySelectorAll('button').forEach(x=>x.classList.toggle('active', x===b));
+      const ev = MARKET_EVENTS[pgSim.eventKey];
+      // snapshot current pg state as the starting point
+      const startSpot = pg.S, startIV = pg.v, baseVol = pg.v;
+      const gen = generateEventPath(pgSim.eventKey, startSpot, startIV, baseVol);
+      pgSim.path = gen.path;
+      pgSim.event = gen.event;
+      pgSim.dayIdx = 0;
+      pgSim.dayF = 0;
+      pgSim.running = false;
+      pgSim.closed = false;
+      // entry price = current option price (frozen at entry)
+      pgSim.entryPrice = bs(pg.type, pg.S, pg.K, pg.t, pg.v, pg.r).price;
+      // stash original pg state so we can restore on reset
+      pgSim.orig = {S:pg.S, v:pg.v, t:pg.t};
+      // show sim panel
+      document.getElementById('pg_sim_panel').style.display = 'block';
+      toast(ev.icon+' '+ev.name+' — press Play', 'success');
+      renderPgSim();
+    });
+  });
+  document.getElementById('pg_sim_play').addEventListener('click', ()=>{
+    if (!pgSim.path) { toast('Pick an event first','error'); return; }
+    if (pgSim.dayF >= pgSim.path.length-1) pgSim.dayF = 0;
+    pgSim.running = true;
+    document.getElementById('pg_sim_play').disabled = true;
+    // 60fps continuous animation: advance dayF at ~6 path-days/sec so a 20-day
+    // event takes ~3.3s. Render every frame so the spot marker glides between
+    // path points instead of jumping on integer steps.
+    const DAY_RATE = 6;
+    const FRAME_MS = 1000/60;
+    let last = performance.now();
+    const tick = ()=>{
+      if (!pgSim.running) return;
+      const now = performance.now();
+      const dt = now - last; last = now;
+      pgSim.dayF += dt * DAY_RATE / 1000;
+      if (pgSim.dayF > pgSim.path.length-1) pgSim.dayF = pgSim.path.length-1;
+      pgSim.dayIdx = Math.floor(pgSim.dayF);
+      renderPgSim();
+      if (pgSim.dayF >= pgSim.path.length-1){
+        pgSim.running = false;
+        document.getElementById('pg_sim_play').disabled = false;
+        renderPgSim(true);
+        return;
+      }
+      pgSim.timer = setTimeout(tick, FRAME_MS);
+    };
+    tick();
+  });
+  document.getElementById('pg_sim_pause').addEventListener('click', ()=>{
+    pgSim.running = false;
+    if (pgSim.timer){ clearTimeout(pgSim.timer); pgSim.timer=null; }
+    document.getElementById('pg_sim_play').disabled = false;
+  });
+  document.getElementById('pg_sim_reset').addEventListener('click', ()=>{
+    pgSim.running = false;
+    if (pgSim.timer){ clearTimeout(pgSim.timer); pgSim.timer=null; }
+    pgSim.dayIdx = 0;
+    pgSim.dayF = 0;
+    pgSim.closed = false;
+    pgSim.entryPrice = bs(pg.type, pg.S, pg.K, pg.t, pg.v, pg.r).price;
+    host.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+    renderPgSim();
+  });
+  document.getElementById('pg_sim_close').addEventListener('click', ()=>{
+    if (pgSim.closed || !pgSim.path) return;
+    // use interpolated spot/iv at dayF for the close price
+    const f = pgSim.dayF;
+    const i0 = Math.floor(f), i1 = Math.min(pgSim.path.length-1, i0+1);
+    const frac = f - i0;
+    const p0 = pgSim.path[i0], p1 = pgSim.path[i1];
+    const spot = p0.spot + (p1.spot - p0.spot) * frac;
+    const iv = p0.iv + (p1.iv - p0.iv) * frac;
+    const curPrice = bs(pg.type, spot, pg.K, Math.max(0.5, pgSim.orig.t - f), iv, pg.r).price;
+    pgSim.closed = true;
+    pgSim.closePrice = curPrice;
+    pgSim.closeDay = f;
+    const realized = pgSim.closePrice - pgSim.entryPrice;
+    const sign = pg.pos==='long'?1:-1;
+    pgSim.realized = sign * realized;
+    toast('Closed at $'+curPrice.toFixed(2)+' → realized '+money(pgSim.realized,true), pgSim.realized>=0?'success':'error');
+    renderPgSim();
+  });
+  function renderPgSim(final=false){
+    if (!pgSim.path) return;
+    // interpolate spot/iv at float dayF so the marker glides between path points
+    const f = pgSim.dayF;
+    const i0 = Math.floor(f), i1 = Math.min(pgSim.path.length-1, i0+1);
+    const frac = f - i0;
+    const p0 = pgSim.path[i0], p1 = pgSim.path[i1];
+    const spot = p0.spot + (p1.spot - p0.spot) * frac;
+    const iv   = p0.iv   + (p1.iv   - p0.iv)   * frac;
+    const remDays = Math.max(0.5, pgSim.orig.t - f);
+    const r = bs(pg.type, spot, pg.K, remDays, iv, pg.r);
+    const sign = pg.pos==='long'?1:-1;
+    const pnl = sign * (r.price - pgSim.entryPrice);
+    // sync pg state to interpolated values so the payoff chart reflects it
+    pg.S = spot;
+    pg.v = iv;
+    pg.t = remDays;
+    // update sliders + labels + stats + payoff
+    const elS = document.getElementById('pg_S'), lblS = document.getElementById('pg_S_v');
+    if (elS) elS.value = Math.round(pg.S);
+    if (lblS) lblS.textContent = '$'+Math.round(pg.S);
+    const elV = document.getElementById('pg_v'), lblV = document.getElementById('pg_v_v');
+    if (elV) elV.value = pg.v;
+    if (lblV) lblV.textContent = (pg.v*100).toFixed(0)+'%';
+    const elT = document.getElementById('pg_t'), lblT = document.getElementById('pg_t_v');
+    if (elT) elT.value = Math.round(pg.t);
+    if (lblT) lblT.textContent = Math.round(pg.t);
+    // re-render payoff (without onDrag to avoid stacking handlers — pass the same one)
+    pUpdatePlayground();
+    // sim stats — fractional day so the counter visibly ticks smoothly
+    document.getElementById('pg_sim_day').textContent = f.toFixed(1)+' / '+(pgSim.path.length-1);
+    document.getElementById('pg_sim_spot').textContent = '$'+spot.toFixed(2);
+    document.getElementById('pg_sim_iv').textContent = (iv*100).toFixed(0)+'%';
+    document.getElementById('pg_sim_price').textContent = money(r.price);
+    const pnlEl = document.getElementById('pg_sim_pnl');
+    pnlEl.textContent = money(pnl, true);
+    pnlEl.className = 'v '+(pnl>=0?'pos':'neg');
+    // draw path chart
+    drawPgPathChart(spot);
+    // message
+    const msg = document.getElementById('pg_sim_msg');
+    if (pgSim.closed){
+      msg.style.display='block';
+      const holdPnl = final ? sign*(r.price - pgSim.entryPrice) : pnl;
+      if (final){
+        const finalPayoff = sign*(intrinsic(pg.type, spot, pg.K) - pgSim.entryPrice);
+        msg.className = 'callout '+(pgSim.realized>=0?'success':'danger');
+        msg.innerHTML = `Closed at $${pgSim.closePrice.toFixed(2)} on day ${pgSim.closeDay.toFixed(1)} → realized <b>${money(pgSim.realized,true)}</b>. Holding to expiry would have paid <b>${money(finalPayoff,true)}</b>. ${pgSim.realized>finalPayoff?'<b style="color:var(--green)">Good call.</b>':pgSim.realized<finalPayoff?'<b style="color:var(--red)">Holding would have been better.</b>':'Same either way.'}`;
+      } else {
+        msg.className = 'callout info';
+        msg.innerHTML = `Closed at $${pgSim.closePrice.toFixed(2)} on day ${pgSim.closeDay.toFixed(1)} → realized <b>${money(pgSim.realized,true)}</b>. If held to here: ${money(holdPnl,true)}. Path still running...`;
+      }
+    } else if (final){
+      msg.style.display='block';
+      msg.className = 'callout '+(pnl>=0?'success':'danger');
+      msg.innerHTML = `Held to expiration. Spot $${spot.toFixed(2)}, payoff ${money(intrinsic(pg.type,spot,pg.K))}, P&L <b>${money(pnl,true)}</b>.`;
+    } else {
+      msg.style.display='none';
     }
   }
-  const range=hi-lo||1;
-  const colorAt=v=>{const f=(v-lo)/range;const stops=[[31,37,48],[188,140,255],[210,153,34],[63,185,80]];const seg=f*(stops.length-1);const i=Math.floor(seg);const frac=seg-i;const a=stops[Math.min(i,stops.length-1)],b=stops[Math.min(i+1,stops.length-1)];const rr=Math.round(a[0]+(b[0]-a[0])*frac);const gg=Math.round(a[1]+(b[1]-a[1])*frac);const bb=Math.round(a[2]+(b[2]-a[2])*frac);return `rgb(${rr},${gg},${bb})`;};
-  let parts=[];
-  vals.forEach((v,i)=>{const r=Math.floor(i/cols),c=i%cols;const x=padL+c*cellW;const y=padT+r*cellH;parts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cellW+0.6).toFixed(1)}" height="${(cellH+0.6).toFixed(1)}" fill="${colorAt(v)}"/>`);});
-  const kFrac=(sf.K-xMin)/(xMax-xMin);
-  if(kFrac>=0&&kFrac<=1){const px=padL+kFrac*iw;parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#fff" stroke-width="1" stroke-dasharray="2 2" opacity="0.7"/>`);parts.push(`<text x="${px+3}" y="${padT+10}" fill="#fff" font-size="9">K=${sf.K}</text>`);}
-  [60,80,100,120,140,160].forEach(x=>{const px=padL+(x-xMin)/(xMax-xMin)*iw;parts.push(`<text x="${px}" y="${H-padB+12}" text-anchor="middle" fill="#8b949e" font-size="9">$${x}</text>`);});
-  [120,90,60,30,1].forEach(t=>{const py=padT+(tMax-t)/(tMax-tMin)*ih;parts.push(`<text x="${padL-4}" y="${py+3}" text-anchor="end" fill="#8b949e" font-size="9">${t}d</text>`);});
-  parts.push(`<text x="${padL}" y="${H-4}" fill="#8b949e" font-size="10">Spot →</text>`);
-  parts.push(`<text x="6" y="${padT+10}" fill="#8b949e" font-size="10" transform="rotate(-90 6 ${padT+10})">↑ Days to exp</text>`);
-  svg.innerHTML=parts.join('');
-  $('#sf_lo').textContent=lo.toFixed(sf.metric==='gamma'?4:2);
-  $('#sf_hi').textContent=hi.toFixed(sf.metric==='gamma'?4:2);
-  const c=$('#sf_callout');
-  const descs={
-    price:'Price surface: highest along the ITM side, with time value visible as the "lift" near ATM and longer expirations.',
-    delta:'Delta: transitions from ~0 (OTM) to ~1 (ITM) for calls. Sharpest gradient near ATM and short expiration — that\'s where gamma peaks.',
-    gamma:'Gamma peaks at-the-money with short expiration. This is the riskiest spot — small spot moves cause large delta changes.',
-    theta:'Theta (per day): most negative ATM near expiration. The dark zone concentrates at short duration ATM.',
-    vega:'Vega: highest ATM with long expiration. Long-dated options are most sensitive to volatility changes.',
-  };
-  c.innerHTML=descs[sf.metric];
+  function drawPgPathChart(curSpot){
+    const svg = document.getElementById('pg_path');
+    if (!svg || !pgSim.path) return;
+    const W=460,H=180,padL=36,padR=12,padT=10,padB=22;
+    const iw=W-padL-padR,ih=H-padT-padB;
+    const f = pgSim.dayF;
+    const i0 = Math.floor(f);
+    const pathSoFar = pgSim.path.slice(0, i0+1);
+    // include interpolated current spot so marker never clips
+    let sMin=Math.min(...pathSoFar.map(p=>p.spot), curSpot), sMax=Math.max(...pathSoFar.map(p=>p.spot), curSpot);
+    const pad=(sMax-sMin)*0.1||2; sMin-=pad; sMax+=pad;
+    const totalDays = pgSim.path.length-1;
+    const xPx=d=>padL+(d/totalDays)*iw;
+    const yPx=v=>padT+(sMax-v)/(sMax-sMin)*ih;
+    let parts=[];
+    niceTicks(sMin,sMax,4).forEach(v=>{const py=yPx(v);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="${CC.gridLine}"/>`);parts.push(`<text x="${padL-4}" y="${py+3}" text-anchor="end" fill="${CC.dim}" font-size="9">${formatTick(v)}</text>`);});
+    // strike line
+    const kY=yPx(pg.K);
+    parts.push(`<line x1="${padL}" y1="${kY}" x2="${W-padR}" y2="${kY}" stroke="${CC.strike}" stroke-dasharray="3 3"/>`);
+    parts.push(`<text x="${W-padR-2}" y="${kY-3}" text-anchor="end" fill="${CC.strike}" font-size="9">K=$${pg.K}</text>`);
+    // IV on secondary axis (dashed)
+    let ivMin=Math.min(...pathSoFar.map(p=>p.iv)), ivMax=Math.max(...pathSoFar.map(p=>p.iv));
+    const ivPad=(ivMax-ivMin)*0.1||0.01; ivMin-=ivPad; ivMax+=ivPad;
+    const ivY=v=>padT+(ivMax-v)/(ivMax-ivMin)*ih;
+    let dIv='';pathSoFar.forEach((p,i)=>{dIv+=(i===0?'M':'L')+xPx(p.day).toFixed(1)+' '+ivY(p.iv).toFixed(1)+' ';});
+    parts.push(`<path d="${dIv}" fill="none" stroke="${CC.strike}" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.6"/>`);
+    // spot path
+    let d='';pathSoFar.forEach((p,i)=>{d+=(i===0?'M':'L')+xPx(p.day).toFixed(1)+' '+yPx(p.spot).toFixed(1)+' ';});
+    parts.push(`<path d="${d}" fill="none" stroke="${CC.ink}" stroke-width="2"/>`);
+    // current marker at INTERPOLATED position (glides smoothly between path points)
+    parts.push(`<circle cx="${xPx(f).toFixed(1)}" cy="${yPx(curSpot).toFixed(1)}" r="4.5" fill="${CC.today}" stroke="#fff" stroke-width="1.5"/>`);
+    // close marker
+    if (pgSim.closed){
+      const cx=xPx(pgSim.closeDay);
+      parts.push(`<line x1="${cx}" y1="${padT}" x2="${cx}" y2="${H-padB}" stroke="${CC.today}" stroke-width="1.5"/>`);
+      parts.push(`<text x="${cx+4}" y="${H-padB-4}" fill="${CC.today}" font-size="9">sold d${pgSim.closeDay.toFixed(1)}</text>`);
+    }
+    parts.push(`<text x="${padL+4}" y="${padT+10}" fill="${CC.ink}" font-size="9">— Spot</text>`);
+    parts.push(`<text x="${padL+70}" y="${padT+10}" fill="${CC.strike}" font-size="9">— IV</text>`);
+    svg.innerHTML=parts.join('');
+  }
+})();
+
+/* ========= Pro IV Crush — scenario-driven, animated ========= */
+/* Canned scenarios so the user just picks a story and presses Play. Each scenario
+   fixes the option, IVs, move, and days; the demo animates the price curve morphing
+   from high-IV (before) to crushed-IV (after) while a spot marker slides along. */
+const IVC_SCENARIOS = [
+  { key:'beat',    icon:'✅', name:'Earnings beat',  type:'call', K:105, iv0:0.65, iv1Min:0.22, iv1Max:0.34, moveMin:+0.05, moveMax:+0.12, days:7,
+    blurbTemplate:'Beat & raised. Stock +{movePct}% but IV collapses from 65%→{iv1Pct}%.' },
+  { key:'miss',    icon:'❌', name:'Earnings miss',  type:'put',  K:95,  iv0:0.70, iv1Min:0.26, iv1Max:0.38, moveMin:-0.06, moveMax:-0.14, days:7,
+    blurbTemplate:'Missed & cut guidance. Stock {movePct}%, IV crushes 70%→{iv1Pct}%.' },
+  { key:'fda_ok',  icon:'💊', name:'FDA approval',   type:'call', K:100, iv0:0.85, iv1Min:0.30, iv1Max:0.42, moveMin:+0.10, moveMax:+0.22, days:5,
+    blurbTemplate:'Binary event resolves positive. Huge IV crush 85%→{iv1Pct}%.' },
+  { key:'fed',     icon:'🏛️', name:'Fed shock',      type:'put',  K:100, iv0:0.45, iv1Min:0.18, iv1Max:0.28, moveMin:-0.03, moveMax:-0.09, days:10,
+    blurbTemplate:'Surprise hawkish Fed. Spot {movePct}%, IV 45%→{iv1Pct}%.' },
+  { key:'flat',    icon:'😐', name:'No move',        type:'call', K:100, iv0:0.55, iv1Min:0.20, iv1Max:0.30, moveMin:-0.02, moveMax:+0.02, days:7,
+    blurbTemplate:'Stock barely moves ({movePct}%). Pure IV crush — the seller\'s dream.' },
+];
+// Sample move and iv1 within the scenario's range, then fill in the blurb template.
+// Each Play click re-rolls — same scenario character, different outcome magnitude.
+function ivcRollScenario(scn){
+  scn.move = scn.moveMin + Math.random() * (scn.moveMax - scn.moveMin);
+  scn.iv1  = scn.iv1Min  + Math.random() * (scn.iv1Max  - scn.iv1Min);
+  // Format the move as a signed percentage (e.g. +8% or -10%)
+  const movePct = (scn.move >= 0 ? '+' : '') + (scn.move * 100).toFixed(0);
+  const iv1Pct = (scn.iv1 * 100).toFixed(0);
+  scn.blurb = scn.blurbTemplate
+    .replace('{movePct}', movePct)
+    .replace('{iv1Pct}', iv1Pct);
+  return scn;
 }
-updateSurface();
+const ivc = { scn: IVC_SCENARIOS[0], t:0, running:false, timer:null };
+ivc.scn = ivcRollScenario(IVC_SCENARIOS[Math.floor(Math.random()*IVC_SCENARIOS.length)]);
+(function buildIvcScenarioButtons(){
+  const host = document.getElementById('ivc_scenarios');
+  if (!host) return;
+  // Use the template (with placeholders) as the static tooltip so users see the
+  // scenario's character before clicking. The actual rolled blurb shows in the
+  // callout once a scenario is selected.
+  host.innerHTML = IVC_SCENARIOS.map(s =>
+    `<button class="event-btn" data-scn="${s.key}" title="${s.blurbTemplate}"><span class="icon">${s.icon}</span>${s.name}</button>`
+  ).join('');
+  host.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => {
+      ivcStop();
+      const base = IVC_SCENARIOS.find(s => s.key === b.dataset.scn);
+      ivc.scn = ivcRollScenario(base);  // re-roll magnitudes each selection
+      host.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+      ivc.t = 0;
+      ivcRender();
+    });
+  });
+  // mark active
+  host.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.scn === ivc.scn.key));
+})();
+/* Map animation progress t (0→1) onto a 3-phase story so the CAUSE of each
+   price change is visible:
+     Phase 1 (0    → 0.33): pre-earnings. Spot frozen at S0, IV frozen at iv0.
+                             Price holds steady — "event hasn't happened yet."
+     Phase 2 (0.33 → 0.5) : earnings moment. Spot gaps S0→Safter, IV still iv0.
+                             Delta gain accrues here — the directional win.
+     Phase 3 (0.5  → 1)   : IV crush. Spot frozen at Safter, IV collapses iv0→iv1.
+                             Vega loss accrues here — price falls because IV falls.
+   This separation is the whole point: spot already moved in phase 2, but the
+   price keeps changing in phase 3 — proving the post-event drop is vega, not delta. */
+function ivcStateAt(scn, t){
+  const S0 = 100, Safter = 100 * (1 + scn.move);
+  // ease-in-out cubic so transitions feel deliberate instead of linear-mechanical
+  const ease = (x) => x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+  let phase, spot, iv, spotFrac, ivFrac;
+  // Rebalanced phases: pre-earnings 0→0.25, earnings 0.25→0.5, crush 0.5→1.0.
+  // The earnings moment is the climax — it gets as much time as pre-earnings,
+  // not a quick flash. Crush stays the longest since it's the lesson.
+  if (t < 0.25){
+    phase = 1;
+    spot = S0;     iv = scn.iv0;
+    spotFrac = 0;  ivFrac = 0;
+  } else if (t < 0.5){
+    phase = 2;
+    const p = (t - 0.25) / (0.5 - 0.25);   // 0→1 across phase 2
+    const e = ease(p);                      // eased spot gap
+    spot = S0 + (Safter - S0) * e;
+    iv = scn.iv0;
+    spotFrac = e; ivFrac = 0;
+  } else {
+    phase = 3;
+    const p = (t - 0.5) / (1 - 0.5);       // 0→1 across phase 3
+    const e = ease(p);                      // eased IV crush
+    spot = Safter;
+    iv = scn.iv0 + (scn.iv1 - scn.iv0) * e;
+    spotFrac = 1; ivFrac = e;
+  }
+  // remaining DTE ticks down by 1 day across the whole animation
+  const dte = Math.max(1, scn.days - t);
+  return { phase, spot, iv, dte, spotFrac, ivFrac, S0, Safter };
+}
+/* Continuous phase intensities (0..1) for smooth cross-fading between phase
+   highlights/labels. Each phase ramps up over the last ~8% of the previous phase
+   and ramps down over the first ~8% of the next, so there's no hard snap. */
+function ivcPhaseIntensities(t){
+  // Boundaries now at 0.25 and 0.5. Cross-fade windows (~6% wide) sit around each.
+  const fade = (edge, w) => Math.max(0, Math.min(1, edge/w));
+  const i1 = 1 - fade(t - 0.21, 0.06);                       // 1 until 0.21, fades to 0 by 0.27
+  const i2 = t < 0.23 ? 0 : (t < 0.29 ? fade(t - 0.23, 0.06) : (t < 0.46 ? 1 : 1 - fade(t - 0.46, 0.06)));
+  const i3 = t < 0.48 ? 0 : fade(t - 0.48, 0.06);
+  return [i1, i2, i3];
+}
+function ivcPriceSI(scn, S, iv, dte){
+  return bs(scn.type, S, scn.K, dte, iv, 0.04).price;
+}
+function ivcRender(){
+  const scn = ivc.scn;
+  const st = ivcStateAt(scn, ivc.t);
+  const priceBefore = ivcPriceSI(scn, st.S0, scn.iv0, scn.days);          // phase 1 price
+  const priceAfter  = ivcPriceSI(scn, st.Safter, scn.iv1, Math.max(1, scn.days-1)); // final price
+  const priceCur    = ivcPriceSI(scn, st.spot, st.iv, st.dte);
+  // accrue vega loss and delta gain as the phases run (not jump to final)
+  // delta gain accrues during phase 2 (spot moves), frozen elsewhere
+  // vega loss accrues during phase 3 (IV falls), frozen elsewhere
+  const priceAtSafterIv0 = ivcPriceSI(scn, st.Safter, scn.iv0, st.dte);   // spot moved, IV not yet crushed
+  const priceAtS0IvCur   = ivcPriceSI(scn, st.S0, st.iv, st.dte);         // spot at S0, IV at current
+  const deltaGainLive = priceAtSafterIv0 - priceBefore;   // what delta has contributed so far
+  const vegaLossLive  = priceCur - priceAtSafterIv0;       // what vega has contributed so far (at current spot)
+  const pnlLive = priceCur - priceBefore;
+  const fmt = (v) => money(v, true);
+  // stat tiles
+  $('#ivc_opt').textContent = (scn.type==='call'?'Call':'Put')+' K=$'+scn.K+' @ '+scn.days+'d';
+  $('#ivc_ivs').textContent = (st.iv*100).toFixed(0)+'%';
+  $('#ivc_ivs').className = 'v';
+  $('#ivc_mv').textContent = '$'+st.spot.toFixed(2);
+  $('#ivc_mv').className = 'v ' + (st.spot >= st.S0 ? 'pos' : 'neg');
+  $('#ivc_scn_label').textContent = scn.icon+' '+scn.name;
+  // phase highlight — continuous blend so phases cross-fade instead of snapping
+  const intens = ivcPhaseIntensities(ivc.t);
+  document.querySelectorAll('#ivc_timeline .ivc-phase').forEach(el => {
+    const ph = +el.dataset.ph;
+    const i = intens[ph-1];   // 0..1
+    // blend border + background + text color by intensity
+    el.style.borderColor = i > 0.5 ? 'var(--acc)' : 'var(--gridLine)';
+    el.style.background = `rgba(10,132,255,${i*0.85})`;  // acc at full intensity
+    el.style.color = i > 0.5 ? '#fff' : 'var(--dim)';
+    el.querySelectorAll('div').forEach(d => { d.style.color = i > 0.5 ? '#fff' : ''; });
+    el.style.opacity = 0.4 + 0.6*i;   // dim when inactive, full when active
+  });
+  // live price ticker
+  $('#ivc_live_price').textContent = '$'+priceCur.toFixed(2);
+  const chEl = $('#ivc_live_change');
+  chEl.textContent = fmt(pnlLive);
+  chEl.className = 'v ' + (pnlLive>=0?'pos':'neg');
+  // live decomposition text — show the dominant phase label (no overlay); numbers stay live
+  const decomp = $('#ivc_live_decomp');
+  const phaseLabels = ['① Pre-earnings — waiting for the event','② Earnings — spot is gapping','③ IV crush — vol is collapsing'];
+  let domLbl = 0;
+  for (let i=1;i<3;i++) if (intens[i] > intens[domLbl]) domLbl = i;
+  let decompHTML = `<div style="color:var(--dim);margin-bottom:4px">${phaseLabels[domLbl]}</div>`;
+  if (st.phase === 1){
+    decompHTML += `<div style="color:var(--dim)">Price holding at $${priceBefore.toFixed(2)} — nothing has happened yet.</div>`;
+  } else if (st.phase === 2){
+    decompHTML += `<div style="color:var(--green)">Δ delta +${deltaGainLive.toFixed(2)} (spot moving your way)</div>`;
+    decompHTML += `<div style="color:var(--dim)">ν vega 0.00 (IV still high at ${(st.iv*100).toFixed(0)}%)</div>`;
+  } else {
+    decompHTML += `<div style="color:var(--dim)">Δ delta done (spot at $${st.spot.toFixed(2)})</div>`;
+    decompHTML += `<div style="color:var(--red)">ν vega ${vegaLossLive>=0?'+':''}${vegaLossLive.toFixed(2)} (IV falling ${(st.iv*100).toFixed(0)}%)</div>`;
+  }
+  decomp.innerHTML = decompHTML;
+  // chart
+  const C = themeColors();
+  const svg = $('#ivc_chart');
+  const W=460,H=280,padL=40,padR=14,padT=14,padB=28;
+  const iw=W-padL-padR,ih=H-padT-padB;
+  const xLo = Math.min(100, st.Safter) - 4;
+  const xHi = Math.max(100, st.Safter) + 4;
+  const xMin2 = xLo, xMax2 = xHi;
+  const fBefore = S => ivcPriceSI(scn, S, scn.iv0, scn.days);
+  const fAfter  = S => ivcPriceSI(scn, S, scn.iv1, Math.max(1, scn.days-1));
+  const fCur    = S => ivcPriceSI(scn, S, st.iv, st.dte);
+  let lo=Infinity,hi=-Infinity;
+  for (let i=0;i<=120;i++){
+    const x = xMin2 + (xMax2-xMin2)*i/120;
+    lo = Math.min(lo, fBefore(x), fAfter(x));
+    hi = Math.max(hi, fBefore(x), fAfter(x));
+  }
+  const pad=(hi-lo)*0.12||1; lo-=pad; hi+=pad;
+  const xPx=x=>padL+(x-xMin2)/(xMax2-xMin2)*iw;
+  const yPx=v=>padT+(hi-v)/(hi-lo)*ih;
+  let parts=[];
+  // phase shading: tint the pre-earnings spot region (around S0) vs post-crush region (around Safter)
+  // light vertical band from Safter outward to show "this is where spot ended up"
+  const bandWidth = Math.abs(st.Safter - st.S0) * 0.5;
+  if (st.Safter > st.S0){
+    parts.push(`<rect x="${xPx(st.S0).toFixed(1)}" y="${padT}" width="${(xPx(st.Safter)-xPx(st.S0)).toFixed(1)}" height="${ih}" fill="${C.acc}" opacity="0.05"/>`);
+  } else {
+    parts.push(`<rect x="${xPx(st.Safter).toFixed(1)}" y="${padT}" width="${(xPx(st.S0)-xPx(st.Safter)).toFixed(1)}" height="${ih}" fill="${C.acc}" opacity="0.05"/>`);
+  }
+  niceTicks(lo,hi,4).forEach(v=>{const py=yPx(v);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="${C.gridLine}"/>`);parts.push(`<text x="${padL-5}" y="${py+3}" text-anchor="end" fill="${C.dim}" font-size="10">${formatTick(v)}</text>`);});
+  // x-axis labels
+  [Math.round(xMin2), Math.round((xMin2+xMax2)/2), Math.round(xMax2)].forEach(x=>{const px=xPx(x);parts.push(`<text x="${px}" y="${H-padB+14}" text-anchor="middle" fill="${C.dim}" font-size="10">$${x}</text>`);});
+  // strike line
+  const kPx=xPx(scn.K);
+  parts.push(`<line x1="${kPx}" y1="${padT}" x2="${kPx}" y2="${H-padB}" stroke="${C.purple}" stroke-dasharray="3 3"/>`);
+  parts.push(`<text x="${kPx+4}" y="${padT+10}" fill="${C.purple}" font-size="10">K=${scn.K}</text>`);
+  // before curve (solid acc)
+  let dB='';for(let i=0;i<=140;i++){const x=xMin2+(xMax2-xMin2)*i/140;dB+=(i===0?'M':'L')+xPx(x).toFixed(1)+' '+yPx(fBefore(x)).toFixed(1)+' ';}
+  parts.push(`<path d="${dB}" fill="none" stroke="${C.acc}" stroke-width="2.4"/>`);
+  // after curve (dashed yellow) — only reveal during phase 3, fades in as IV crushes
+  const [i1, i2, i3] = ivcPhaseIntensities(ivc.t);
+  if (i3 > 0.02){
+    let dA='';for(let i=0;i<=140;i++){const x=xMin2+(xMax2-xMin2)*i/140;dA+=(i===0?'M':'L')+xPx(x).toFixed(1)+' '+yPx(fAfter(x)).toFixed(1)+' ';}
+    parts.push(`<path d="${dA}" fill="none" stroke="${C.today}" stroke-width="2" stroke-dasharray="5 3" opacity="${i3.toFixed(2)}"/>`);
+  }
+  // current curve — only meaningful in phase 3 (morphing). in phases 1&2 it overlays "before".
+  let dC='';for(let i=0;i<=140;i++){const x=xMin2+(xMax2-xMin2)*i/140;dC+=(i===0?'M':'L')+xPx(x).toFixed(1)+' '+yPx(fCur(x)).toFixed(1)+' ';}
+  parts.push(`<path d="${dC}" fill="none" stroke="${C.today}" stroke-width="1.6" opacity="0.5"/>`);
+  // start spot marker (dim), end spot marker (dim)
+  const sB=xPx(st.S0), sC=xPx(st.spot), sA=xPx(st.Safter);
+  parts.push(`<line x1="${sB}" y1="${padT}" x2="${sB}" y2="${H-padB}" stroke="${C.acc}" stroke-width="0.6" opacity="0.35"/>`);
+  parts.push(`<circle cx="${sB}" cy="${yPx(fBefore(st.S0))}" r="3.5" fill="${C.acc}" opacity="0.6"/>`);
+  // annotation showing the vega drop visually: a little vertical arrow from before-price to after-price AT the current spot
+  if (st.phase === 3){
+    const yB = yPx(fBefore(st.spot));
+    const yA = yPx(fCur(st.spot));
+    if (Math.abs(yB - yA) > 4){
+      parts.push(`<line x1="${sC-10}" y1="${yB}" x2="${sC-10}" y2="${yA}" stroke="${C.today}" stroke-width="1.4" marker-end="url(#ivcArrow)"/>`);
+      parts.push(`<text x="${sC-14}" y="${(yB+yA)/2}" text-anchor="end" fill="${C.today}" font-size="9">vega ${fmt(vegaLossLive)}</text>`);
+    }
+    // arrow marker def
+    parts.unshift(`<defs><marker id="ivcArrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="${C.today}"/></marker></defs>`);
+  }
+  parts.push(`<text x="${sC+6}" y="${yPx(fCur(st.spot))-6}" fill="${C.today}" font-size="10">$${st.spot.toFixed(2)} → $${priceCur.toFixed(2)}</text>`);
+  // legend
+  parts.push(`<text x="${padL+8}" y="${padT+12}" fill="${C.acc}" font-size="10">— Pre (IV ${(scn.iv0*100).toFixed(0)}%)</text>`);
+  parts.push(`<text x="${padL+130}" y="${padT+12}" fill="${C.today}" font-size="10" opacity="${i3.toFixed(2)}">— Post (IV ${(scn.iv1*100).toFixed(0)}%)</text>`);
+  parts.push(`<text x="${padL+260}" y="${padT+12}" fill="${C.today}" font-size="10">— Now (IV ${(st.iv*100).toFixed(0)}%)</text>`);
+  // axis labels
+  parts.push(`<text x="${padL+iw/2}" y="${H-4}" text-anchor="middle" fill="${C.dim}" font-size="10">Spot / stock price →</text>`);
+  parts.push(`<text x="10" y="${padT+ih/2}" text-anchor="middle" fill="${C.dim}" font-size="10" transform="rotate(-90 10 ${padT+ih/2})">→ Option premium</text>`);
+  svg.innerHTML=parts.join('');
+  // decomposition bars — accrue live
+  const bars = $('#ivc_bars');
+  const finalDeltaGain = priceAfter - ivcPriceSI(scn, st.S0, scn.iv1, Math.max(1, scn.days-1));
+  const finalVegaLoss = ivcPriceSI(scn, st.S0, scn.iv1, Math.max(1, scn.days-1)) - priceBefore;
+  const maxAbs = Math.max(Math.abs(finalVegaLoss), Math.abs(finalDeltaGain), 0.01);
+  const barRow = (label, val, posColor, negColor, caption) => {
+    const w = Math.abs(val)/maxAbs*100;
+    const isPos = val >= 0;
+    return `<div style="display:flex;align-items:center;gap:8px;font-size:11px">
+      <span style="width:70px;color:var(--dim)">${label}</span>
+      <span style="flex:1;height:14px;background:var(--panel);border-radius:3px;position:relative;overflow:hidden">
+        <span style="position:absolute;top:0;${isPos?'left:50%':'right:50%'};width:${w/2}%;height:100%;background:${isPos?posColor:negColor};transition:width 0.15s linear"></span>
+        <span style="position:absolute;top:0;left:50%;width:1px;height:100%;background:var(--dim)"></span>
+      </span>
+      <span class="v ${isPos?'pos':'neg'}" style="width:60px;text-align:right">${fmt(val)}</span>
+      <span style="width:90px;color:var(--dim);font-size:10px">${caption}</span>
+    </div>`;
+  };
+  const deltaCap = st.phase < 2 ? 'waiting' : st.phase === 2 ? 'building…' : 'done';
+  const vegaCap = st.phase < 3 ? 'waiting' : 'building…';
+  bars.innerHTML =
+    barRow('Delta Δ', deltaGainLive, 'var(--green)', 'var(--red)', deltaCap) +
+    barRow('Vega ν', vegaLossLive, 'var(--green)', 'var(--red)', vegaCap) +
+    `<div style="display:flex;align-items:center;gap:8px;font-size:11px;margin-top:2px;border-top:1px solid var(--gridLine);padding-top:6px">
+      <span style="width:70px;color:var(--dim)">Net P&L</span>
+      <span style="flex:1"></span>
+      <span class="v ${pnlLive>=0?'pos':'neg'}" style="width:60px;text-align:right;font-weight:600">${fmt(pnlLive)}</span>
+      <span style="width:90px"></span>
+    </div>`;
+  // callout — show ONLY the dominant phase message (no cross-fade overlay, which
+  // made two long paragraphs overlap and look garbled). The verdict fades in at the end.
+  const msg = $('#ivc_callout');
+  const dirRight = (scn.type==='call' && scn.move>0) || (scn.type==='put' && scn.move<0);
+  const m1 = `<b>Before earnings.</b> IV is ${(scn.iv0*100).toFixed(0)}% — high, because the market doesn't know what the event will bring. That high IV is what makes the option expensive right now ($${priceCur.toFixed(2)}).`;
+  const m2 = `<b>Earnings happens.</b> Spot gaps to $${st.spot.toFixed(2)} (${(scn.move*100).toFixed(0)}%). Your option's delta captures the move — that's the +$${deltaGainLive.toFixed(2)} building up. <b>But IV is still high</b> — the crush hasn't started.`;
+  const m3 = `<b>The crush.</b> The event is over, so the uncertainty premium is being drained. IV is falling ${(scn.iv0*100).toFixed(0)}%→${(scn.iv1*100).toFixed(0)}% and dragging the option price down with it — that's the vega loss of ${fmt(vegaLossLive)}. <b>Spot isn't moving anymore</b>; this drop is pure vol.`;
+  // pick the dominant phase (highest intensity) — only one message shows at a time
+  const phaseMsgs = [m1, m2, m3];
+  let domIdx = 0;
+  for (let i=1;i<3;i++) if (intens[i] > intens[domIdx]) domIdx = i;
+  const showMsg = phaseMsgs[domIdx];
+  // verdict fades in over the last 6% of the animation, replacing the phase message
+  const verdictFrac = ivc.t < 0.94 ? 0 : (ivc.t - 0.94) / 0.06;
+  const phaseFrac = 1 - verdictFrac;
+  let verdictHTML = '';
+  if (pnlLive < 0 && dirRight){
+    msg.className = 'callout danger';
+    verdictHTML = `<b>The earnings trap.</b> You called direction right (${(scn.move*100).toFixed(0)}% your way → +$${finalDeltaGain.toFixed(2)} delta), but IV crushed ${(scn.iv0*100).toFixed(0)}%→${(scn.iv1*100).toFixed(0)}% (−$${(-finalVegaLoss).toFixed(2)} vega). The vol loss outweighed the directional win. Net <b>${fmt(pnlLive)}</b>.`;
+  } else if (pnlLive >= 0 && dirRight){
+    msg.className = 'callout success';
+    verdictHTML = `The move was big enough to beat the crush. Delta +$${finalDeltaGain.toFixed(2)} > vega −$${(-finalVegaLoss).toFixed(2)}. Net <b>${fmt(pnlLive)}</b>.`;
+  } else {
+    msg.className = 'callout danger';
+    verdictHTML = `Wrong direction <i>and</i> IV crushed. Delta ${fmt(finalDeltaGain)}, vega ${fmt(finalVegaLoss)}. Double pain. Net <b>${fmt(pnlLive)}</b>.`;
+  }
+  // single message shown; verdict cross-fades over it at the very end (short text, so overlap is fine)
+  msg.innerHTML = `<div style="position:relative;min-height:48px">`
+    + `<div style="opacity:${phaseFrac.toFixed(2)}">${showMsg}</div>`
+    + `<div style="position:absolute;top:0;left:0;right:0;opacity:${verdictFrac.toFixed(2)}">${verdictHTML}</div>`
+    + `</div>`;
+}
+function ivcPlay(){
+  // Re-roll the scenario's magnitudes each play so the same event gives a
+  // different outcome — same narrative character, different severity.
+  // This is the whole point: even when you're right about direction, the
+  // magnitude of the spot move AND the IV crush varies run to run.
+  const base = IVC_SCENARIOS.find(s => s.key === ivc.scn.key);
+  if (base) ivc.scn = ivcRollScenario(base);
+  if (ivc.t >= 1) ivc.t = 0;
+  ivc.running = true;
+  $('#ivc_play').disabled = true;
+  // ~6s total: ~1.5s pre, ~1.5s earnings moment (the climax — as long as pre), ~3s crush.
+  // Slower so each phase is readable; eased so transitions feel smooth instead of mechanical.
+  const DURATION_MS = 6000;
+  let start = performance.now();
+  const tick = () => {
+    if (!ivc.running) return;
+    const now = performance.now();
+    ivc.t = Math.min(1, (now - start) / DURATION_MS);
+    ivcRender();
+    if (ivc.t >= 1){
+      ivc.running = false;
+      $('#ivc_play').disabled = false;
+      return;
+    }
+    ivc.timer = setTimeout(tick, 1000/60);
+  };
+  tick();
+}
+function ivcStop(){
+  ivc.running = false;
+  if (ivc.timer){ clearTimeout(ivc.timer); ivc.timer = null; }
+  $('#ivc_play').disabled = false;
+}
+$('#ivc_play').addEventListener('click', ivcPlay);
+$('#ivc_reset').addEventListener('click', () => { ivcStop(); ivc.t = 0; ivcRender(); });
+ivcRender();
 
 /* ========= Pro Monte Carlo ========= */
 const sim={type:'call',K:100,S0:100,v:0.30,t:45,mu:0.0,n:60,paid:3.50};
@@ -1368,49 +2174,356 @@ simBind('sim_v','v',v=>(v*100).toFixed(0)+'%',v=>+v);
 simBind('sim_t','t',v=>v+'');
 simBind('sim_mu','mu',v=>(v*100).toFixed(0)+'%',v=>+v);
 simBind('sim_n','n',v=>v+'');
-$('#sim_paid').addEventListener('input',e=>{sim.paid=+e.target.value;});
-$('#sim_run').addEventListener('click',runMonteCarlo);
-$('#sim_clear').addEventListener('click',()=>{
-  $('#sim_paths').innerHTML='';$('#sim_dist').innerHTML='';
-  ['sim_avgpay','sim_avgpnl','sim_pct','sim_range'].forEach(id=>$('#'+id).textContent='—');
-});
-function runMonteCarlo(){
-  const paths=[],finalSpots=[];
-  for(let p=0;p<sim.n;p++){
-    let S=sim.S0;const path=[S];
-    for(let d=0;d<sim.t;d++){const dt=1/365;S=S*Math.exp((sim.mu-0.5*sim.v*sim.v)*dt+sim.v*Math.sqrt(dt)*gauss());path.push(S);}
-    paths.push(path);finalSpots.push(S);
-  }
-  const payoffs=finalSpots.map(S=>intrinsic(sim.type,S,sim.K));
-  const pnls=payoffs.map(p=>p-sim.paid);
-  const avgPay=payoffs.reduce((a,b)=>a+b,0)/payoffs.length;
-  const avgPnl=pnls.reduce((a,b)=>a+b,0)/pnls.length;
-  const profitable=pnls.filter(p=>p>0).length;
-  const pct=profitable/pnls.length*100;
-  const maxPay=Math.max(...payoffs),minPay=Math.min(...payoffs);
-  $('#sim_avgpay').textContent=money(avgPay);
-  $('#sim_avgpnl').textContent=money(avgPnl,true);
-  $('#sim_avgpnl').className='v '+(avgPnl>=0?'pos':'neg');
-  $('#sim_pct').textContent=pct.toFixed(0)+'%';
-  $('#sim_pct').className='v '+(pct>=50?'pos':'neg');
-  $('#sim_range').textContent=`${money(maxPay)} / ${money(minPay)}`;
-  drawPaths(paths);
-  drawDist(payoffs,sim.paid);
+$('#sim_paid').addEventListener('input',e=>{mcSim.paid=+e.target.value; sim.paid=mcSim.paid; mcRender();});
+/* ========= Pro Monte Carlo (animated) ========= */
+/* Instead of generating all paths instantly, ticks forward day-by-day.
+   Each tick extends every path by one day. The distribution histogram
+   shows payoffs computed at the CURRENT day's spot (not final), so you
+   can watch the distribution shift as time passes.
+   Rendering is incremental: path/rect elements are created once on init
+   and mutated each frame, instead of rebuilding innerHTML. */
+const mcSim = { paths:[], day:0, rafId:null, lastStepAt:0, running:false, speed:1, paid:null,
+  pathEls:[], distEls:[], gridEls:[], xLabels:[], yLabels:[], kLine:null, kLabel:null,
+  paidLine:null, paidLabel:null, medLine:null, medLabel:null };
+function mcInit(){
+  // initialize all paths at the start spot
+  mcSim.paths = [];
+  for (let p=0;p<sim.n;p++) mcSim.paths.push([sim.S0]);
+  mcSim.day = 0;
+  mcSim.running = false;
+  // entry price = theoretical at start (so P&L is meaningful)
+  mcSim.paid = bs(sim.type, sim.S0, sim.K, sim.t, sim.v, 0.04).price;
+  const paidInput = document.getElementById('sim_paid');
+  if (paidInput) paidInput.value = mcSim.paid.toFixed(2);
+  sim.paid = mcSim.paid;
+  // pre-build SVG element pool once (paths + histogram bars + grid)
+  mcBuildSvgPool();
+  mcRender();
 }
+function mcBuildSvgPool(){
+  // Paths chart pool
+  const pSvg = $('#sim_paths');
+  const P_W=460,P_H=220,PL=40,PR=14,PT=12,PB=24;
+  const pIw=P_W-PL-PR, pIh=P_H-PT-PB;
+  // clear and set viewBox
+  pSvg.setAttribute('viewBox', `0 0 ${P_W} ${P_H}`);
+  pSvg.innerHTML='';
+  mcSim.gridEls = []; mcSim.yLabels = [];
+  mcSim.pathEls = [];
+  // gridlines (4) - positions fixed later
+  for (let i=0;i<5;i++){
+    const ln = document.createElementNS('http://www.w3.org/2000/svg','line');
+    ln.setAttribute('x1', PL); ln.setAttribute('x2', P_W-PR);
+    ln.setAttribute('stroke', CC.gridLine);
+    pSvg.appendChild(ln);
+    const lbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+    lbl.setAttribute('x', PL-5); lbl.setAttribute('text-anchor','end');
+    lbl.setAttribute('fill', CC.dim); lbl.setAttribute('font-size','9');
+    lbl.setAttribute('y', 0); // set later
+    pSvg.appendChild(lbl);
+    mcSim.gridEls.push(ln); mcSim.yLabels.push(lbl);
+  }
+  // strike line + label
+  mcSim.kLine = document.createElementNS('http://www.w3.org/2000/svg','line');
+  mcSim.kLine.setAttribute('x1', PL); mcSim.kLine.setAttribute('x2', P_W-PR);
+  mcSim.kLine.setAttribute('stroke', CC.strike); mcSim.kLine.setAttribute('stroke-dasharray','3 3');
+  pSvg.appendChild(mcSim.kLine);
+  mcSim.kLabel = document.createElementNS('http://www.w3.org/2000/svg','text');
+  mcSim.kLabel.setAttribute('x', P_W-PR-2); mcSim.kLabel.setAttribute('text-anchor','end');
+  mcSim.kLabel.setAttribute('fill', CC.strike); mcSim.kLabel.setAttribute('font-size','9');
+  mcSim.kLabel.textContent = `K=$${sim.K}`;
+  pSvg.appendChild(mcSim.kLabel);
+  // path elements (created once, mutated each frame)
+  for (let p=0;p<sim.n;p++){
+    const el = document.createElementNS('http://www.w3.org/2000/svg','path');
+    el.setAttribute('fill','none');
+    el.setAttribute('stroke-width','1');
+    el.setAttribute('d','M'+PL+' '+PT);
+    pSvg.appendChild(el);
+    mcSim.pathEls.push(el);
+  }
+  // legend (static)
+  const leg1 = document.createElementNS('http://www.w3.org/2000/svg','text');
+  leg1.setAttribute('x', PL+4); leg1.setAttribute('y', PT+10);
+  leg1.setAttribute('fill','#3fb950'); leg1.setAttribute('font-size','9');
+  leg1.textContent = '— profitable paths';
+  pSvg.appendChild(leg1);
+  const leg2 = document.createElementNS('http://www.w3.org/2000/svg','text');
+  leg2.setAttribute('x', PL+130); leg2.setAttribute('y', PT+10);
+  leg2.setAttribute('fill','#f85149'); leg2.setAttribute('font-size','9');
+  leg2.textContent = '— losing paths';
+  pSvg.appendChild(leg2);
+
+  // Distribution chart pool
+  const dSvg = $('#sim_dist');
+  const D_W=460,D_H=160,DL=40,DR=14,DT=10,DB=24;
+  dSvg.setAttribute('viewBox', `0 0 ${D_W} ${D_H}`);
+  dSvg.innerHTML='';
+  mcSim.distEls = []; mcSim.xLabels = [];
+  // 6 x-axis gridlines/labels
+  for (let i=0;i<6;i++){
+    const ln = document.createElementNS('http://www.w3.org/2000/svg','line');
+    ln.setAttribute('y1', DT); ln.setAttribute('y2', D_H-DB);
+    ln.setAttribute('stroke', CC.gridLine);
+    dSvg.appendChild(ln);
+    const lbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+    lbl.setAttribute('y', D_H-DB+12); lbl.setAttribute('text-anchor','middle');
+    lbl.setAttribute('fill', CC.dim); lbl.setAttribute('font-size','9');
+    dSvg.appendChild(lbl);
+    mcSim.distEls.push({line:ln, label:lbl}); // reuse shape
+    mcSim.xLabels.push(lbl);
+  }
+  // 20 histogram bars
+  for (let b=0;b<20;b++){
+    const r = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    dSvg.appendChild(r);
+    mcSim.distEls.push({bar:r});
+  }
+  // paid line + median line (positions set each render)
+  mcSim.paidLine = document.createElementNS('http://www.w3.org/2000/svg','line');
+  mcSim.paidLine.setAttribute('y1', DT); mcSim.paidLine.setAttribute('y2', D_H-DB);
+  mcSim.paidLine.setAttribute('stroke', CC.today); mcSim.paidLine.setAttribute('stroke-width','1.5');
+  dSvg.appendChild(mcSim.paidLine);
+  mcSim.paidLabel = document.createElementNS('http://www.w3.org/2000/svg','text');
+  mcSim.paidLabel.setAttribute('y', DT+9); mcSim.paidLabel.setAttribute('fill', CC.today);
+  mcSim.paidLabel.setAttribute('font-size','9');
+  dSvg.appendChild(mcSim.paidLabel);
+  mcSim.medLine = document.createElementNS('http://www.w3.org/2000/svg','line');
+  mcSim.medLine.setAttribute('y1', DT); mcSim.medLine.setAttribute('y2', D_H-DB);
+  mcSim.medLine.setAttribute('stroke', CC.acc); mcSim.medLine.setAttribute('stroke-width','1.5');
+  mcSim.medLine.setAttribute('stroke-dasharray','3 3');
+  dSvg.appendChild(mcSim.medLine);
+  mcSim.medLabel = document.createElementNS('http://www.w3.org/2000/svg','text');
+  mcSim.medLabel.setAttribute('y', DT+20); mcSim.medLabel.setAttribute('fill', CC.acc);
+  mcSim.medLabel.setAttribute('font-size','9');
+  dSvg.appendChild(mcSim.medLabel);
+  // bottom label
+  const btmLbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+  btmLbl.setAttribute('x', DL); btmLbl.setAttribute('y', D_H-4);
+  btmLbl.setAttribute('fill', CC.dim); btmLbl.setAttribute('font-size','9');
+  btmLbl.textContent = 'Payoff at expiration →';
+  dSvg.appendChild(btmLbl);
+}
+function mcStep(){
+  if (mcSim.day >= sim.t) return false;
+  const dt = 1/365;
+  for (let p=0;p<mcSim.paths.length;p++){
+    const path = mcSim.paths[p];
+    const Sprev = path[path.length-1];
+    const Snew = Sprev*Math.exp((sim.mu-0.5*sim.v*sim.v)*dt+sim.v*Math.sqrt(dt)*gauss());
+    path.push(Snew);
+  }
+  mcSim.day++;
+  return true;
+}
+function mcRender(){
+  // current spots = last element of each path
+  const curSpots = mcSim.paths.map(p=>p[p.length-1]);
+  const payoffs = curSpots.map(S=>intrinsic(sim.type,S,sim.K));
+  const pnls = payoffs.map(p=>p-mcSim.paid);
+  let sumPay=0,sumPnl=0,profitable=0;
+  for (let i=0;i<payoffs.length;i++){ sumPay+=payoffs[i]; sumPnl+=pnls[i]; if(pnls[i]>0) profitable++; }
+  const avgPay = sumPay/payoffs.length;
+  const avgPnl = sumPnl/payoffs.length;
+  const pct = profitable/pnls.length*100;
+  $('#sim_day').textContent = mcSim.day+' / '+sim.t;
+  $('#sim_avgpay').textContent = money(avgPay);
+  $('#sim_avgpnl').textContent = money(avgPnl,true);
+  $('#sim_avgpnl').className='v '+(avgPnl>=0?'pos':'neg');
+  $('#sim_pct').textContent = pct.toFixed(0)+'%';
+  $('#sim_pct').className='v '+(pct>=50?'pos':'neg');
+  mcDrawPaths();
+  mcDrawDist(payoffs);
+}
+function mcDrawPaths(){
+  const P_W=460,P_H=220,PL=40,PR=14,PT=12,PB=24;
+  const pIw=P_W-PL-PR, pIh=P_H-PT-PB;
+  let sMin=Infinity,sMax=-Infinity;
+  mcSim.paths.forEach(p=>p.forEach(v=>{if(v<sMin)sMin=v;if(v>sMax)sMax=v;}));
+  const pad=(sMax-sMin)*0.05 || Math.max(1,sMin*0.05);
+  sMin-=pad; sMax+=pad;
+  const xPx=i=>PL+(i/sim.t)*pIw;
+  const sY=v=>PT+(sMax-v)/(sMax-sMin)*pIh;
+  // update gridlines (5 ticks). niceTicks may return fewer than 5 in degenerate cases;
+  // guard by only rendering what exists and hiding the rest.
+  const ticks=niceTicks(sMin,sMax,4);
+  for (let i=0;i<5;i++){
+    const el=mcSim.gridEls[i];
+    const lbl=mcSim.yLabels[i];
+    if (i < ticks.length){
+      const v=ticks[i];
+      const py=sY(v);
+      el.setAttribute('y1',py); el.setAttribute('y2',py);
+      el.style.display='';
+      lbl.textContent=formatTick(v);
+      lbl.setAttribute('y',py+3);
+      lbl.style.display='';
+    } else {
+      el.style.display='none';
+      lbl.style.display='none';
+    }
+  }
+  const kY=sY(sim.K);
+  mcSim.kLine.setAttribute('y1',kY); mcSim.kLine.setAttribute('y2',kY);
+  mcSim.kLabel.setAttribute('y',kY-3);
+  // mutate each path element's d attribute
+  for (let p=0;p<mcSim.paths.length;p++){
+    const path=mcSim.paths[p];
+    let d='';
+    for (let i=0;i<path.length;i++){
+      d+=(i===0?'M':'L')+xPx(i).toFixed(1)+' '+sY(path[i]).toFixed(1)+' ';
+    }
+    const el=mcSim.pathEls[p];
+    el.setAttribute('d', d);
+    const finalPnl=intrinsic(sim.type,path[path.length-1],sim.K)-mcSim.paid;
+    el.setAttribute('stroke', finalPnl>=0?'rgba(63,185,80,0.4)':'rgba(248,81,73,0.4)');
+  }
+}
+function mcDrawDist(payoffs){
+  const D_W=460,D_H=160,DL=40,DR=14,DT=10,DB=24;
+  const dIw=D_W-DL-DR, dIh=D_H-DT-DB;
+  const lo=0,hi=Math.max(...payoffs,mcSim.paid*1.5);
+  const bins=20;const binW=(hi-lo)/bins;
+  const counts=new Array(bins).fill(0);
+  payoffs.forEach(p=>{let b=Math.floor((p-lo)/binW);if(b<0)b=0;if(b>=bins)b=bins-1;counts[b]++;});
+  const maxC=Math.max(...counts)||1;
+  const xPxVal=b=>DL+(b/bins)*dIw;
+  const yPxVal=c=>DT+dIh-(c/maxC)*dIh;
+  // x-axis gridlines + labels (6 ticks) - first 6 distEls entries are these
+  const ticks=niceTicks(lo,hi,5);
+  for (let i=0;i<6;i++){
+    const slot=mcSim.distEls[i];
+    if (i < ticks.length){
+      const v=ticks[i];
+      const px=DL+((v-lo)/(hi-lo))*dIw;
+      slot.line.setAttribute('x1',px); slot.line.setAttribute('x2',px);
+      slot.line.style.display='';
+      slot.label.setAttribute('x',px);
+      slot.label.textContent=formatTick(v);
+      slot.label.style.display='';
+    } else {
+      slot.line.style.display='none';
+      slot.label.style.display='none';
+    }
+  }
+  // 20 bars follow (indices 6..25)
+  for (let b=0;b<20;b++){
+    const slot=mcSim.distEls[6+b];
+    const c=counts[b];
+    const x=xPxVal(b); const y=yPxVal(c); const w=dIw/bins-1;
+    const binLo=lo+b*binW;
+    slot.bar.setAttribute('x',x.toFixed(1));
+    slot.bar.setAttribute('y',y.toFixed(1));
+    slot.bar.setAttribute('width',w.toFixed(1));
+    slot.bar.setAttribute('height',(D_H-DB-y).toFixed(1));
+    slot.bar.setAttribute('fill', binLo>=mcSim.paid?'rgba(63,185,80,0.6)':'rgba(248,81,73,0.6)');
+  }
+  // paid line + median line
+  const paidX=DL+((mcSim.paid-lo)/(hi-lo))*dIw;
+  if(mcSim.paid<=hi){
+    mcSim.paidLine.setAttribute('x1',paidX); mcSim.paidLine.setAttribute('x2',paidX);
+    mcSim.paidLine.style.display='';
+    mcSim.paidLabel.setAttribute('x',paidX+3);
+    mcSim.paidLabel.textContent='paid='+money(mcSim.paid);
+    mcSim.paidLabel.style.display='';
+  } else {
+    mcSim.paidLine.style.display='none';
+    mcSim.paidLabel.style.display='none';
+  }
+  const sorted=[...payoffs].sort((a,b)=>a-b);
+  const median=sorted[Math.floor(sorted.length/2)];
+  const medX=DL+((median-lo)/(hi-lo))*dIw;
+  if(median<=hi){
+    mcSim.medLine.setAttribute('x1',medX); mcSim.medLine.setAttribute('x2',medX);
+    mcSim.medLine.style.display='';
+    mcSim.medLabel.setAttribute('x',medX+3);
+    mcSim.medLabel.textContent='median='+money(median);
+    mcSim.medLabel.style.display='';
+  } else {
+    mcSim.medLine.style.display='none';
+    mcSim.medLabel.style.display='none';
+  }
+}
+// Timer-based playback: target ~30 simulation-steps/sec regardless of display refresh.
+// Speed maps to steps/sec (0.5x → 15, 1x → 30, 2x → 60, 4x → 120).
+// Uses setTimeout (not rAF) so it keeps ticking even when the preview pane is backgrounded.
+function mcPlay(){
+  if (mcSim.day >= sim.t){ mcInit(); }
+  mcSim.running = true;
+  $('#sim_run').disabled = true;
+  const STEP_RATE = 30 * mcSim.speed; // sim steps per second
+  const FRAME_MS = 1000 / 60;         // ~60fps render cadence
+  let acc = 0;
+  let last = performance.now();
+  const tick = ()=>{
+    if (!mcSim.running) return;
+    const now = performance.now();
+    const dt = now - last;
+    last = now;
+    acc += dt * STEP_RATE / 1000;
+    if (acc > 8) acc = 8; // cap catch-up after stalls
+    while (acc >= 1 && mcSim.day < sim.t){
+      mcStep();
+      acc -= 1;
+    }
+    mcRender();
+    if (mcSim.day >= sim.t){
+      mcStop();
+      mcRender();
+      return;
+    }
+    mcSim.timer = setTimeout(tick, FRAME_MS);
+  };
+  mcSim.timer = setTimeout(tick, FRAME_MS);
+}
+function mcStop(){
+  mcSim.running = false;
+  if (mcSim.timer){ clearTimeout(mcSim.timer); mcSim.timer=null; }
+  $('#sim_run').disabled = false;
+}
+$('#sim_run').addEventListener('click', ()=>{
+  if (mcSim.running) mcStop();
+  else mcPlay();
+});
+$('#sim_pause').addEventListener('click', mcStop);
+$('#sim_step').addEventListener('click', ()=>{
+  mcStop();
+  if (mcSim.day >= sim.t) mcInit();
+  mcStep();
+  mcRender();
+});
+$('#sim_reset').addEventListener('click', ()=>{
+  mcStop();
+  mcInit();
+});
+document.querySelectorAll('#sim_speed button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    mcSim.speed = +b.dataset.speed;
+    document.querySelectorAll('#sim_speed button').forEach(x=>x.classList.toggle('active', x===b));
+  });
+});
+// re-init when inputs change (so the next Play starts fresh)
+['sim_type','sim_K','sim_S0','sim_v','sim_t','sim_mu','sim_n'].forEach(id=>{
+  const el = $('#'+id);
+  if (el) el.addEventListener('change', ()=>{ mcStop(); mcInit(); });
+});
+(function initMcOnLoad(){ mcInit(); })();
 function drawPaths(paths){
   const svg=$('#sim_paths');
   const W=460,H=220,padL=40,padR=14,padT=12,padB=24;
   const iw=W-padL-padR,ih=H-padT-padB;
   let sMin=Infinity,sMax=-Infinity;
   paths.forEach(p=>p.forEach(v=>{if(v<sMin)sMin=v;if(v>sMax)sMax=v;}));
-  const pad=(sMax-sMin)*0.05;sMin-=pad;sMax+=pad;
+  // guard against single-point paths (sMin===sMax) → pad by a real amount
+  const pad = (sMax-sMin)*0.05 || Math.max(1, sMin*0.05);
+  sMin-=pad; sMax+=pad;
   const xPx=i=>padL+(i/sim.t)*iw;
   const sY=v=>padT+(sMax-v)/(sMax-sMin)*ih;
   let parts=[];
-  niceTicks(sMin,sMax,4).forEach(v=>{const py=sY(v);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="#21262d"/>`);parts.push(`<text x="${padL-5}" y="${py+3}" text-anchor="end" fill="#8b949e" font-size="9">${formatTick(v)}</text>`);});
+  niceTicks(sMin,sMax,4).forEach(v=>{const py=sY(v);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="${CC.gridLine}"/>`);parts.push(`<text x="${padL-5}" y="${py+3}" text-anchor="end" fill="${CC.dim}" font-size="9">${formatTick(v)}</text>`);});
   const kY=sY(sim.K);
-  parts.push(`<line x1="${padL}" y1="${kY}" x2="${W-padR}" y2="${kY}" stroke="#bc8cff" stroke-dasharray="3 3"/>`);
-  parts.push(`<text x="${W-padR-2}" y="${kY-3}" text-anchor="end" fill="#bc8cff" font-size="9">K=$${sim.K}</text>`);
+  parts.push(`<line x1="${padL}" y1="${kY}" x2="${W-padR}" y2="${kY}" stroke="${CC.strike}" stroke-dasharray="3 3"/>`);
+  parts.push(`<text x="${W-padR-2}" y="${kY-3}" text-anchor="end" fill="${CC.strike}" font-size="9">K=$${sim.K}</text>`);
   paths.forEach(p=>{let d='';p.forEach((v,i)=>{d+=(i===0?'M':'L')+xPx(i).toFixed(1)+' '+sY(v).toFixed(1)+' ';});const final=intrinsic(sim.type,p[p.length-1],sim.K)-sim.paid;const color=final>=0?'rgba(63,185,80,0.4)':'rgba(248,81,73,0.4)';parts.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="1"/>`);});
   parts.push(`<text x="${padL+4}" y="${padT+10}" fill="#3fb950" font-size="9">— profitable paths</text>`);
   parts.push(`<text x="${padL+130}" y="${padT+10}" fill="#f85149" font-size="9">— losing paths</text>`);
@@ -1428,15 +2541,15 @@ function drawDist(payoffs,paid){
   const xPx=b=>padL+(b/bins)*iw;
   const yPx=c=>padT+ih-(c/maxC)*ih;
   let parts=[];
-  niceTicks(lo,hi,5).forEach(v=>{const px=padL+((v-lo)/(hi-lo))*iw;parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#21262d"/>`);parts.push(`<text x="${px}" y="${H-padB+12}" text-anchor="middle" fill="#8b949e" font-size="9">${formatTick(v)}</text>`);});
+  niceTicks(lo,hi,5).forEach(v=>{const px=padL+((v-lo)/(hi-lo))*iw;parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="${CC.gridLine}"/>`);parts.push(`<text x="${px}" y="${H-padB+12}" text-anchor="middle" fill="${CC.dim}" font-size="9">${formatTick(v)}</text>`);});
   const paidX=padL+((paid-lo)/(hi-lo))*iw;
-  if(paid<=hi){parts.push(`<line x1="${paidX}" y1="${padT}" x2="${paidX}" y2="${H-padB}" stroke="#d29922" stroke-width="1.5"/>`);parts.push(`<text x="${paidX+3}" y="${padT+9}" fill="#d29922" font-size="9">paid=${money(paid)}</text>`);}
+  if(paid<=hi){parts.push(`<line x1="${paidX}" y1="${padT}" x2="${paidX}" y2="${H-padB}" stroke="${CC.today}" stroke-width="1.5"/>`);parts.push(`<text x="${paidX+3}" y="${padT+9}" fill="${CC.today}" font-size="9">paid=${money(paid)}</text>`);}
   const sorted=[...payoffs].sort((a,b)=>a-b);
   const median=sorted[Math.floor(sorted.length/2)];
   const medX=padL+((median-lo)/(hi-lo))*iw;
-  if(median<=hi){parts.push(`<line x1="${medX}" y1="${padT}" x2="${medX}" y2="${H-padB}" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="3 3"/>`);parts.push(`<text x="${medX+3}" y="${padT+20}" fill="#58a6ff" font-size="9">median=${money(median)}</text>`);}
+  if(median<=hi){parts.push(`<line x1="${medX}" y1="${padT}" x2="${medX}" y2="${H-padB}" stroke="${CC.acc}" stroke-width="1.5" stroke-dasharray="3 3"/>`);parts.push(`<text x="${medX+3}" y="${padT+20}" fill="${CC.acc}" font-size="9">median=${money(median)}</text>`);}
   counts.forEach((c,b)=>{const x=xPx(b);const y=yPx(c);const w=iw/bins-1;const binLo=lo+b*binW;const color=binLo>=paid?'rgba(63,185,80,0.6)':'rgba(248,81,73,0.6)';parts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(H-padB-y).toFixed(1)}" fill="${color}"/>`);});
-  parts.push(`<text x="${padL}" y="${H-4}" fill="#8b949e" font-size="9">Payoff at expiration →</text>`);
+  parts.push(`<text x="${padL}" y="${H-4}" fill="${CC.dim}" font-size="9">Payoff at expiration →</text>`);
   svg.innerHTML=parts.join('');
 }
 
@@ -1467,7 +2580,25 @@ $('#str_clear').addEventListener('click',()=>{strat.legs=[];renderLegs();updateS
 $('#str_add').addEventListener('click',()=>{strat.legs.push({type:$('#str_add_type').value,pos:$('#str_add_pos').value,K:+$('#str_add_K').value,qty:+$('#str_add_qty').value||1});renderLegs();updateStrategy();});
 function renderLegs(){
   const tb=$('#str_legs');
-  tb.innerHTML=strat.legs.map((l,i)=>`<tr><td>${l.type.toUpperCase()}</td><td>${l.pos}</td><td>$${l.K}</td><td>${l.qty}</td><td><button class="ghost" data-rm="${i}" style="padding:2px 7px;font-size:10px">×</button></td></tr>`).join('');
+  const r=0.04;
+  tb.innerHTML=strat.legs.map((l,i)=>{
+    const g=bs(l.type,strat.S,l.K,strat.t,strat.v,r);
+    const sign=l.pos==='long'?1:-1;
+    const fmtG=(v)=>(v>=0?'+':'')+v.toFixed(2);
+    const d=sign*g.delta*l.qty, ga=sign*g.gamma*l.qty, th=sign*g.theta*l.qty/365, ve=sign*g.vega*l.qty/100;
+    const cls=(v)=>v>=0?'pos':'neg';
+    return `<tr>
+      <td>${l.type.toUpperCase()}</td>
+      <td>${l.pos}</td>
+      <td>$${l.K}</td>
+      <td>${l.qty}</td>
+      <td class="v ${cls(d)}" style="font-size:11px">${fmtG(d)}</td>
+      <td class="v ${cls(ga)}" style="font-size:11px">${fmtG(ga)}</td>
+      <td class="v ${cls(th)}" style="font-size:11px">${fmtG(th)}</td>
+      <td class="v ${cls(ve)}" style="font-size:11px">${fmtG(ve)}</td>
+      <td><button class="ghost" data-rm="${i}" style="padding:2px 7px;font-size:10px">×</button></td>
+    </tr>`;
+  }).join('');
   tb.querySelectorAll('button[data-rm]').forEach(b=>{b.addEventListener('click',()=>{strat.legs.splice(+b.dataset.rm,1);renderLegs();updateStrategy();});});
 }
 function strategyPayoff(SatExp){
@@ -1519,8 +2650,31 @@ function updateStrategy(){
   $('#str_maxgain').textContent=(slopeAt200>0.1||slopeAt50>0.1)?'Unbounded':money(maxP);
   $('#str_maxgain').className='v '+(maxP>=0?'pos':'neg');
   $('#str_be').textContent=BEs.length?BEs.map(b=>'$'+b.toFixed(1)).join(', '):'None';
+  // portfolio greeks (sum across legs, sign-adjusted)
+  let pD=0,pG=0,pT=0,pV=0;
+  for (const l of strat.legs){
+    const g=bs(l.type,strat.S,l.K,strat.t,strat.v,0.04);
+    const sign=l.pos==='long'?1:-1;
+    pD+=sign*g.delta*l.qty;
+    pG+=sign*g.gamma*l.qty;
+    pT+=sign*g.theta*l.qty/365;    // per-day
+    pV+=sign*g.vega*l.qty/100;      // per 1% IV
+  }
+  const fmtG=(v)=>(v>=0?'+':'')+v.toFixed(2);
+  const clsG=(v)=>'v '+(v>=0?'pos':'neg');
+  $('#str_pdelta').textContent=fmtG(pD);  $('#str_pdelta').className=clsG(pD);
+  $('#str_pgamma').textContent=fmtG(pG);  $('#str_pgamma').className=clsG(pG);
+  $('#str_ptheta').textContent=fmtG(pT);  $('#str_ptheta').className=clsG(pT);
+  $('#str_pvega').textContent=fmtG(pV);   $('#str_pvega').className=clsG(pV);
   const xMin=60,xMax=160;
-  drawPayoff({id:'str_payoff',xMin,xMax,fExp,fToday,fillExp:true,spotMarker:strat.S,breakevens:BEs});
+  const onDrag=(newS)=>{
+    strat.S = Math.round(newS);
+    const elS = document.getElementById('str_S');
+    const lblS = document.getElementById('str_S_v');
+    if (elS) elS.value = strat.S;
+    if (lblS) lblS.textContent = '$'+strat.S;
+  };
+  drawPayoff({id:'str_payoff',xMin,xMax,fExp,fToday,fillExp:true,spotMarker:strat.S,breakevens:BEs,onDrag});
   const preset=$('#str_preset').value||'custom';
   const desc={
     long_call:'Long call: bullish, defined risk.',
@@ -1537,6 +2691,184 @@ function updateStrategy(){
   $('#str_callout').innerHTML=desc;
 }
 renderLegs(); updateStrategy();
+
+/* ========= Strategy Builder: market events ========= */
+/* Same pattern as Pro Playground events, but P&L is computed across all legs. */
+(function(){
+  const host = document.getElementById('str_events');
+  if (!host) return;
+  host.innerHTML = Object.entries(MARKET_EVENTS).map(([k,v])=>
+    `<button class="event-btn" data-ev="${k}" title="${v.desc}"><span class="icon">${v.icon}</span>${v.name}</button>`
+  ).join('');
+  const strSim = { path:null, dayIdx:0, dayF:0, timer:null, running:false, eventKey:null, orig:null, legEntries:null };
+  function fireEvent(key, opts){
+    opts = opts || {};
+    if (strSim.timer){ clearTimeout(strSim.timer); strSim.timer=null; }
+    if (!strat.legs.length){ toast('Load a strategy preset first','error'); return false; }
+    strSim.eventKey = key;
+    host.querySelectorAll('button').forEach(x=>x.classList.toggle('active', x.dataset.ev === key));
+    const ev = MARKET_EVENTS[key];
+    const gen = generateEventPath(key, strat.S, strat.v, strat.v);
+    strSim.path = gen.path;
+    strSim.event = gen.event;
+    strSim.dayIdx = 0;
+    strSim.dayF = 0;
+    strSim.running = false;
+    strSim.orig = {S:strat.S, v:strat.v, t:strat.t};
+    strSim.legEntries = strat.legs.map(l => bs(l.type, strat.S, l.K, strat.t, strat.v, 0.04).price);
+    document.getElementById('str_sim_panel').style.display = 'block';
+    toast(ev.icon+' '+ev.name+(opts.silent?'':' — press Play'), 'success');
+    renderStrSim();
+    return true;
+  }
+  host.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=>fireEvent(b.dataset.ev));
+  });
+  // Random event: pick one of the 10 events + randomize spot/IV/DTE around the
+  // current strategy, then fire and auto-play. The randomized market state gives
+  // the same strategy very different P&L outcomes across runs — e.g. an iron
+  // condor survives a sideways event but gets blown out by a vol spike.
+  document.getElementById('str_random_event').addEventListener('click', ()=>{
+    const keys = Object.keys(MARKET_EVENTS);
+    const key = keys[Math.floor(Math.random()*keys.length)];
+    // randomize market state (preserving whatever legs are loaded)
+    strat.S = 90 + Math.floor(Math.random()*20);          // $90–109
+    strat.v = 0.15 + Math.random()*0.45;                   // 15%–60%
+    strat.t = 14 + Math.floor(Math.random()*60);           // 14–73 days
+    const elS=$('#str_S'), lblS=$('#str_S_v'); if(elS) elS.value=strat.S; if(lblS) lblS.textContent='$'+strat.S;
+    const elV=$('#str_v'), lblV=$('#str_v_v'); if(elV) elV.value=strat.v.toFixed(2); if(lblV) lblV.textContent=(strat.v*100).toFixed(0)+'%';
+    const elT=$('#str_t'), lblT=$('#str_t_v'); if(elT) elT.value=strat.t; if(lblT) lblT.textContent=strat.t;
+    renderLegs(); updateStrategy();
+    if (fireEvent(key, {silent:true})){
+      // auto-play after a short delay so the user sees the path start
+      setTimeout(()=>{ document.getElementById('str_sim_play').click(); }, 350);
+    }
+  });
+  document.getElementById('str_sim_play').addEventListener('click', ()=>{
+    if (!strSim.path){ toast('Pick an event first','error'); return; }
+    if (strSim.dayF >= strSim.path.length-1) strSim.dayF = 0;
+    strSim.running = true;
+    document.getElementById('str_sim_play').disabled = true;
+    // 60fps continuous animation: advance dayF at ~6 path-days/sec so a 20-day
+    // event takes ~3.3s. Render EVERY frame (not just on integer steps) so the
+    // spot marker glides smoothly between path points instead of jumping.
+    const DAY_RATE = 6;
+    const FRAME_MS = 1000/60;
+    let last = performance.now();
+    const tick = ()=>{
+      if (!strSim.running) return;
+      const now = performance.now();
+      const dt = now - last; last = now;
+      strSim.dayF += dt * DAY_RATE / 1000;
+      // cap catch-up after stalls
+      if (strSim.dayF > strSim.path.length-1) strSim.dayF = strSim.path.length-1;
+      strSim.dayIdx = Math.floor(strSim.dayF);
+      renderStrSim();
+      if (strSim.dayF >= strSim.path.length-1){
+        strSim.running = false;
+        document.getElementById('str_sim_play').disabled = false;
+        renderStrSim(true);
+        return;
+      }
+      strSim.timer = setTimeout(tick, FRAME_MS);
+    };
+    tick();
+  });
+  document.getElementById('str_sim_pause').addEventListener('click', ()=>{
+    strSim.running = false;
+    if (strSim.timer){ clearTimeout(strSim.timer); strSim.timer=null; }
+    document.getElementById('str_sim_play').disabled = false;
+  });
+  document.getElementById('str_sim_reset').addEventListener('click', ()=>{
+    strSim.running = false;
+    if (strSim.timer){ clearTimeout(strSim.timer); strSim.timer=null; }
+    strSim.dayIdx = 0;
+    strSim.dayF = 0;
+    if (strSim.orig){ strat.S = strSim.orig.S; strat.v = strSim.orig.v; strat.t = strSim.orig.t; }
+    host.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+    document.getElementById('str_sim_msg').style.display='none';
+    renderStrSim();
+  });
+  function renderStrSim(final=false){
+    if (!strSim.path || !strSim.legEntries) return;
+    // interpolate spot/IV between integer path points so the marker glides
+    const f = strSim.dayF;
+    const i0 = Math.floor(f), i1 = Math.min(strSim.path.length-1, i0+1);
+    const frac = f - i0;
+    const p0 = strSim.path[i0], p1 = strSim.path[i1];
+    const spot = p0.spot + (p1.spot - p0.spot) * frac;
+    const iv   = p0.iv   + (p1.iv   - p0.iv)   * frac;
+    const remDays = Math.max(0.5, strSim.orig.t - f);
+    // sync strat state to interpolated values
+    strat.S = spot;
+    strat.v = iv;
+    strat.t = remDays;
+    // compute portfolio P&L across legs at interpolated spot/iv
+    let pnl = 0;
+    strat.legs.forEach((l,i)=>{
+      const mark = bs(l.type, spot, l.K, remDays, iv, 0.04).price;
+      const sign = l.pos==='long'?1:-1;
+      pnl += sign * (mark - strSim.legEntries[i]) * l.qty * 100;
+    });
+    // sliders + labels + payoff
+    const elS = document.getElementById('str_S'), lblS = document.getElementById('str_S_v');
+    if (elS) elS.value = Math.round(strat.S);
+    if (lblS) lblS.textContent = '$'+Math.round(strat.S);
+    const elV = document.getElementById('str_v'), lblV = document.getElementById('str_v_v');
+    if (elV) elV.value = strat.v;
+    if (lblV) lblV.textContent = (strat.v*100).toFixed(0)+'%';
+    const elT = document.getElementById('str_t'), lblT = document.getElementById('str_t_v');
+    if (elT) elT.value = Math.round(strat.t);
+    if (lblT) lblT.textContent = Math.round(strat.t);
+    updateStrategy();
+    // sim stats — show fractional day so the counter visibly ticks smoothly
+    document.getElementById('str_sim_day').textContent = f.toFixed(1)+' / '+(strSim.path.length-1);
+    document.getElementById('str_sim_spot').textContent = '$'+spot.toFixed(2);
+    document.getElementById('str_sim_iv').textContent = (iv*100).toFixed(0)+'%';
+    const pnlEl = document.getElementById('str_sim_pnl');
+    pnlEl.textContent = money(pnl, true);
+    pnlEl.className = 'v '+(pnl>=0?'pos':'neg');
+    drawStrPathChart(spot);
+    if (final){
+      const msg = document.getElementById('str_sim_msg');
+      msg.style.display='block';
+      msg.className = 'callout '+(pnl>=0?'success':'danger');
+      msg.innerHTML = `Held to expiration. Spot $${spot.toFixed(2)}, IV ${(iv*100).toFixed(0)}%. Portfolio P&L <b>${money(pnl,true)}</b>.`;
+    }
+  }
+  function drawStrPathChart(curSpot){
+    const svg = document.getElementById('str_path');
+    if (!svg || !strSim.path) return;
+    const W=460,H=180,padL=36,padR=12,padT=10,padB=22;
+    const iw=W-padL-padR,ih=H-padT-padB;
+    // include the interpolated current spot in the y-range so the marker never
+    // clips above/below the path's extrema
+    const f = strSim.dayF;
+    const i0 = Math.floor(f);
+    const pathSoFar = strSim.path.slice(0, i0+1);
+    let sMin=Math.min(...pathSoFar.map(p=>p.spot), curSpot), sMax=Math.max(...pathSoFar.map(p=>p.spot), curSpot);
+    const pad=(sMax-sMin)*0.1||2; sMin-=pad; sMax+=pad;
+    const totalDays = strSim.path.length-1;
+    const xPx=d=>padL+(d/totalDays)*iw;
+    const yPx=v=>padT+(sMax-v)/(sMax-sMin)*ih;
+    let parts=[];
+    niceTicks(sMin,sMax,4).forEach(v=>{const py=yPx(v);parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="${CC.gridLine}"/>`);parts.push(`<text x="${padL-4}" y="${py+3}" text-anchor="end" fill="${CC.dim}" font-size="9">${formatTick(v)}</text>`);});
+    // all leg strikes as reference lines
+    const allK = Array.from(new Set(strat.legs.map(l=>l.K)));
+    allK.forEach(K=>{
+      const kY=yPx(K);
+      parts.push(`<line x1="${padL}" y1="${kY}" x2="${W-padR}" y2="${kY}" stroke="${CC.strike}" stroke-dasharray="2 2" opacity="0.5"/>`);
+      parts.push(`<text x="${W-padR-2}" y="${kY-3}" text-anchor="end" fill="${CC.strike}" font-size="9">K=${K}</text>`);
+    });
+    // drawn path up to current integer index
+    let d='';pathSoFar.forEach((p,i)=>{d+=(i===0?'M':'L')+xPx(p.day).toFixed(1)+' '+yPx(p.spot).toFixed(1)+' ';});
+    parts.push(`<path d="${d}" fill="none" stroke="${CC.ink}" stroke-width="2"/>`);
+    // current marker at INTERPOLATED position (glides smoothly between path points)
+    parts.push(`<circle cx="${xPx(f).toFixed(1)}" cy="${yPx(curSpot).toFixed(1)}" r="4.5" fill="${CC.today}" stroke="#fff" stroke-width="1.5"/>`);
+    parts.push(`<text x="${padL+4}" y="${padT+10}" fill="${CC.ink}" font-size="9">— Spot</text>`);
+    svg.innerHTML=parts.join('');
+  }
+})();
 
 /* ========= Glossary ========= */
 const GLOSS=[

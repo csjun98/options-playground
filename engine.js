@@ -65,9 +65,25 @@ function toast(msg){
 }
 
 /* ========= SVG payoff chart ========= */
+/* Theme-aware colors for SVG charts. Reads data-theme on <html>. */
+function themeColors(){
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  return {
+    gridLine: dark ? '#2c2c2e' : '#e8e8ed',
+    zeroLine: dark ? '#636366' : '#c7c7cc',
+    dim:      dark ? '#98989d' : '#86868b',
+    acc:      dark ? '#0a84ff' : '#0071e3',
+    today:    dark ? '#ffd60a' : '#ff9f0a',
+    strike:   dark ? '#bf5af2' : '#af52de',
+    gainFill: dark ? 'rgba(48,209,89,0.14)' : 'rgba(52,199,89,0.10)',
+    lossFill: dark ? 'rgba(255,69,58,0.14)' : 'rgba(255,59,48,0.10)'
+  };
+}
+
 function drawPayoff(opts){
   const svg = document.getElementById(opts.id);
   const W = +svg.viewBox.baseVal.width, H = +svg.viewBox.baseVal.height;
+  const C = themeColors();
   const padL=44, padR=14, padT=14, padB=30;
   const iw = W-padL-padR, ih = H-padT-padB;
   const xMin=opts.xMin, xMax=opts.xMax;
@@ -90,49 +106,100 @@ function drawPayoff(opts){
   const yT = niceTicks(yMin,yMax,5);
   yT.forEach(y=>{
     const py=yPx(y);
-    parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="#21262d"/>`);
-    parts.push(`<text x="${padL-6}" y="${py+3}" text-anchor="end" fill="#8b949e" font-size="10">${formatTick(y)}</text>`);
+    parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="${C.gridLine}"/>`);
+    parts.push(`<text x="${padL-6}" y="${py+3}" text-anchor="end" fill="${C.dim}" font-size="10">${formatTick(y)}</text>`);
   });
   const xT = niceTicks(xMin,xMax,6);
   xT.forEach(x=>{
     const px=xPx(x);
-    parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#21262d"/>`);
-    parts.push(`<text x="${px}" y="${H-padB+14}" text-anchor="middle" fill="#8b949e" font-size="10">$${Math.round(x)}</text>`);
+    parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="${C.gridLine}"/>`);
+    parts.push(`<text x="${px}" y="${H-padB+14}" text-anchor="middle" fill="${C.dim}" font-size="10">$${Math.round(x)}</text>`);
   });
   if (yMin<0 && yMax>0){
     const py=yPx(0);
-    parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="#6e7681" stroke-dasharray="2 2"/>`);
+    parts.push(`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="${C.zeroLine}" stroke-dasharray="2 2"/>`);
   }
   if (opts.strikeMarker!==undefined){
     const px=xPx(opts.strikeMarker);
-    parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#bc8cff" stroke-dasharray="3 3"/>`);
-    parts.push(`<text x="${px+4}" y="${padT+10}" fill="#bc8cff" font-size="10">K=${opts.strikeMarker}</text>`);
-  }
-  if (opts.spotMarker!==undefined){
-    const px=xPx(opts.spotMarker);
-    parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#d29922" stroke-width="1"/>`);
-    if (opts.fExp){
-      parts.push(`<circle cx="${px}" cy="${yPx(opts.fExp(opts.spotMarker))}" r="4" fill="#d29922"/>`);
-    }
+    parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="${C.strike}" stroke-dasharray="3 3"/>`);
+    parts.push(`<text x="${px+4}" y="${padT+10}" fill="${C.strike}" font-size="10">K=${opts.strikeMarker}</text>`);
   }
   (opts.breakevens||[]).forEach(be=>{
     if (be<xMin||be>xMax) return;
     const px=xPx(be);
-    parts.push(`<circle cx="${px}" cy="${yPx(0)}" r="3.5" fill="#58a6ff"/>`);
-    parts.push(`<text x="${px+5}" y="${yPx(0)-6}" fill="#58a6ff" font-size="10">BE</text>`);
+    parts.push(`<circle cx="${px}" cy="${yPx(0)}" r="3.5" fill="${C.acc}"/>`);
+    parts.push(`<text x="${px+5}" y="${yPx(0)-6}" fill="${C.acc}" font-size="10">BE</text>`);
   });
 
   if (opts.fExp){
     if (opts.fillExp!==false){
-      parts.push(svgArea(opts.fExp, xMin, xMax, xPx, yPx, yPx(0), 'rgba(63,185,80,0.10)', 'rgba(248,81,73,0.10)'));
+      parts.push(svgArea(opts.fExp, xMin, xMax, xPx, yPx, yPx(0), C.gainFill, C.lossFill));
     }
-    parts.push(svgPath(opts.fExp, xMin, xMax, xPx, yPx, '#58a6ff', 2.4));
+    parts.push(svgPath(opts.fExp, xMin, xMax, xPx, yPx, C.acc, 2.4));
   }
   if (opts.fToday){
-    parts.push(svgPath(opts.fToday, xMin, xMax, xPx, yPx, '#d29922', 1.6, '5 3'));
+    parts.push(svgPath(opts.fToday, xMin, xMax, xPx, yPx, C.today, 1.6, '5 3'));
   }
-  parts.push(`<text x="${padL}" y="${H-4}" fill="#8b949e" font-size="10">Spot at expiration →</text>`);
+  parts.push(`<text x="${padL}" y="${H-4}" fill="${C.dim}" font-size="10">Spot at expiration →</text>`);
+
+  // Drag handle
+  if (opts.spotMarker!==undefined && opts.fExp){
+    const px = xPx(opts.spotMarker);
+    const py = yPx(opts.fExp(opts.spotMarker));
+    parts.push(`<line id="${opts.id}_dragVline" x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="${C.today}" stroke-width="1" opacity="0.5"/>`);
+    parts.push(`<circle id="${opts.id}_dragHandle" cx="${px}" cy="${py}" r="7" fill="${C.today}" stroke="#fff" stroke-width="2" style="cursor:grab"/>`);
+    parts.push(`<text id="${opts.id}_dragReadout" x="${px+10}" y="${py-8}" fill="${C.today}" font-size="11" font-weight="600"></text>`);
+  }
+
   svg.innerHTML = parts.join('');
+
+  if (opts.spotMarker!==undefined && opts.fExp && opts.onDrag){
+    wireDragHandle(svg, opts, xMin, xMax, padL, iw, yPx);
+  }
+}
+
+function wireDragHandle(svg, opts, xMin, xMax, padL, iw, yPx){
+  const handle = svg.querySelector('#'+opts.id+'_dragHandle');
+  const vline = svg.querySelector('#'+opts.id+'_dragVline');
+  const readout = svg.querySelector('#'+opts.id+'_dragReadout');
+  if (!handle) return;
+  let dragging = false;
+  const startDrag = (ev)=>{
+    dragging = true;
+    handle.style.cursor = 'grabbing';
+    ev.preventDefault();
+  };
+  const moveDrag = (ev)=>{
+    if (!dragging) return;
+    const rect = svg.getBoundingClientRect();
+    const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+    const W = +svg.viewBox.baseVal.width;
+    const svgX = cx/rect.width*W;
+    let newS = xMin + ((svgX - padL)/iw)*(xMax - xMin);
+    newS = Math.max(xMin, Math.min(xMax, newS));
+    const newPx = padL + (newS - xMin)/(xMax-xMin)*iw;
+    const newY = yPx(opts.fExp(newS));
+    handle.setAttribute('cx', newPx);
+    handle.setAttribute('cy', newY);
+    if (vline) vline.setAttribute('x1', newPx), vline.setAttribute('x2', newPx);
+    if (readout){
+      const pnl = opts.fExp(newS);
+      readout.setAttribute('x', newPx+10);
+      readout.setAttribute('y', newY-8);
+      readout.textContent = `$${newS.toFixed(1)} → ${pnl>=0?'+':''}$${pnl.toFixed(2)}`;
+    }
+    opts.onDrag(newS);
+  };
+  const endDrag = ()=>{
+    dragging = false;
+    handle.style.cursor = 'grab';
+  };
+  handle.addEventListener('mousedown', startDrag);
+  handle.addEventListener('touchstart', startDrag, {passive:false});
+  window.addEventListener('mousemove', moveDrag);
+  window.addEventListener('touchmove', moveDrag, {passive:false});
+  window.addEventListener('mouseup', endDrag);
+  window.addEventListener('touchend', endDrag);
 }
 function svgPath(f, xMin, xMax, xPx, yPx, color, w, dash){
   const Np=180; let d='';
@@ -176,6 +243,95 @@ function formatTick(y){
   return y.toFixed(1);
 }
 
+/* ========= Market events (for animated scenario paths) ========= */
+/* Each event is a ~20-day market regime: drift, vol multiplier, IV regime, and
+   optional one-shot spot jump (gap/earnings). Used by the Pro Playground and
+   Strategy Builder to animate how a position reacts to a market event. */
+const MARKET_EVENTS = {
+  bullish: {
+    name:'Bullish breakout', icon:'📈',
+    desc:'Stock trends up. Calls gain, puts bleed.',
+    days:20, drift:0.45, volMul:1.15, ivMul:1.05, jump:null
+  },
+  bearish: {
+    name:'Bearish sell-off', icon:'📉',
+    desc:'Stock trends down. Vol spikes as it falls.',
+    days:20, drift:-0.55, volMul:1.30, ivMul:1.25, jump:null
+  },
+  sideways: {
+    name:'Sideways', icon:'↔️',
+    desc:'Stock chops flat. Theta is your friend (or enemy).',
+    days:25, drift:0.0, volMul:0.85, ivMul:0.9, jump:null
+  },
+  vol_spike: {
+    name:'Volatility spike', icon:'🌊',
+    desc:'Realized vol soars. IV follows. Stock whipsaws.',
+    days:18, drift:0.0, volMul:1.6, ivMul:1.5, jump:null
+  },
+  iv_crush: {
+    name:'IV crush', icon:'💨',
+    desc:'IV collapses after an event. Option prices fall even if spot didn\'t move.',
+    days:14, drift:0.05, volMul:0.9, ivMul:0.4, jump:null
+  },
+  earnings: {
+    name:'Earnings', icon:'📊',
+    desc:'Big move on day 1 + IV crush. The classic earnings reaction.',
+    days:18, drift:0.0, volMul:1.1, ivMul:0.5,
+    jump:{onDay:1, mag:0.12}  // ±12% gap on day 1
+  },
+  gap_up: {
+    name:'Gap up', icon:'⬆️',
+    desc:'Overnight gap up on day 1. Bypasses intraday stops.',
+    days:18, drift:0.1, volMul:1.0, ivMul:1.1,
+    jump:{onDay:1, mag:0.08}
+  },
+  gap_down: {
+    name:'Gap down', icon:'⬇️',
+    desc:'Overnight gap down on day 1. Long options get hit.',
+    days:18, drift:-0.1, volMul:1.0, ivMul:1.15,
+    jump:{onDay:1, mag:-0.08}
+  },
+  fed_shock: {
+    name:'Fed shock', icon:'🏛️',
+    desc:'Rate surprise on day 1. Spot drops, IV spikes.',
+    days:18, drift:-0.2, volMul:1.2, ivMul:1.4,
+    jump:{onDay:1, mag:-0.05}
+  },
+  mean_revert: {
+    name:'Mean revert', icon:'🌤️',
+    desc:'Vol calms, IV mean-reverts lower. Theta becomes your friend.',
+    days:20, drift:0.0, volMul:0.7, ivMul:0.75, jump:null
+  }
+};
+
+/* Generate a full path (array of {day, spot, iv}) for an event starting from
+   {startSpot, startIV, baseVol}. Deterministic-ish except the rng is fresh. */
+function generateEventPath(eventKey, startSpot, startIV, baseVol){
+  const ev = MARKET_EVENTS[eventKey];
+  if (!ev) throw new Error('unknown event '+eventKey);
+  const path = [];
+  let S = startSpot;
+  let iv = startIV;
+  const vol = baseVol * ev.volMul;
+  for (let d=0; d<=ev.days; d++){
+    path.push({day:d, spot:S, iv});
+    if (d < ev.days){
+      // one-shot gap jump
+      if (ev.jump && d === ev.jump.onDay){
+        S = S * (1 + ev.jump.mag + (Math.random()-0.5)*0.04);
+      } else {
+        const dt = 1/365;
+        S = S * Math.exp((ev.drift - 0.5*vol*vol)*dt + vol*Math.sqrt(dt)*gauss());
+      }
+      // IV evolves toward ivMul * startIV
+      const targetIV = startIV * ev.ivMul;
+      iv = iv + (targetIV - iv) * 0.15;  // mean-revert toward target
+      iv = Math.max(0.05, Math.min(1.5, iv));
+    }
+  }
+  return {path, event:ev};
+}
+
 /* expose to window */
 window.bs = bs;
 window.intrinsic = intrinsic;
@@ -187,3 +343,6 @@ window.toast = toast;
 window.drawPayoff = drawPayoff;
 window.niceTicks = niceTicks;
 window.formatTick = formatTick;
+window.themeColors = themeColors;
+window.MARKET_EVENTS = MARKET_EVENTS;
+window.generateEventPath = generateEventPath;

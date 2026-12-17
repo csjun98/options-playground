@@ -10,6 +10,9 @@ desktop.ini
 *.swo
 *~
 
+# Claude Code local config
+.claude/
+
 # Node (in case anyone adds tooling later)
 node_modules/
 npm-debug.log*
