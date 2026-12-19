@@ -214,6 +214,20 @@
   .pos-list th{color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:11px}
   .pos-list tr:hover td{background:var(--surface-2)}
 
+  /* ===== moomoo-style option chain ===== */
+  .opt-chain{overflow-x:auto;border:1px solid var(--line-soft);border-radius:var(--radius-xs)}
+  .opt-chain table{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .opt-chain th{padding:7px 6px;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);white-space:nowrap;border-bottom:1px solid var(--line)}
+  .opt-chain td{padding:6px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+  .opt-chain td.strike{text-align:center;font-weight:700;color:var(--ink);background:var(--surface-2);border-left:1px solid var(--line-soft);border-right:1px solid var(--line-soft)}
+  .opt-chain th.call-h{color:var(--red);background:var(--red-soft)}
+  .opt-chain th.put-h{color:var(--green);background:var(--green-soft)}
+  .opt-chain tr:hover td{background:var(--surface-2)}
+  .opt-chain .pos-num{color:var(--green)}
+  .opt-chain .neg-num{color:var(--red)}
+  .opt-chain .dim{color:var(--dim)}
+  .opt-chain .vol-bar{display:inline-block;height:8px;background:var(--acc);border-radius:2px;vertical-align:middle;opacity:.5;margin-right:4px}
+
   /* ===== Formula ===== */
   .formula{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Code",monospace;background:var(--surface-2);border:1px solid var(--line-soft);padding:13px 15px;border-radius:var(--radius-xs);font-size:13px;overflow-x:auto;color:var(--ink-soft)}
 
@@ -454,6 +468,7 @@
     <button data-tab="p-ivcrush">IV Crush</button>
     <button data-tab="p-simulator">Monte Carlo</button>
     <button data-tab="p-strategies">Strategies</button>
+    <button data-tab="p-chain">Option Chain</button>
     <button data-tab="p-glossary">Glossary</button>
   </div>
 
@@ -748,6 +763,41 @@
           <div id="str_sim_msg" class="callout" style="display:none;margin-top:10px"></div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div id="tab-p-chain" style="display:none">
+    <div class="card">
+      <h2 style="margin-top:0">Option Chain <span class="pill pro" style="margin-left:6px">moomoo-style</span></h2>
+      <p class="sub" style="margin:0 0 12px">This is how moomoo displays option contracts. <b>Calls on the left</b>, <b>strike in the center</b>, <b>puts on the right</b>. Each row is one contract. Learn to read Bid/Ask, Volume, Open Interest, IV, and Delta — the columns you'll use every day on moomoo.</p>
+      <div class="row" style="align-items:center;margin-bottom:10px;gap:14px;flex-wrap:wrap">
+        <div class="slider" style="margin:0;grid-template-columns:auto 140px 48px">
+          <label style="width:auto">Spot</label>
+          <input type="range" id="oc_S" min="50" max="200" step="1" value="100">
+          <span class="val" id="oc_S_v">$100</span>
+        </div>
+        <div class="slider" style="margin:0;grid-template-columns:auto 140px 48px">
+          <label style="width:auto">DTE</label>
+          <input type="range" id="oc_t" min="7" max="180" step="1" value="30">
+          <span class="val" id="oc_t_v">30</span>
+        </div>
+        <div class="slider" style="margin:0;grid-template-columns:auto 140px 48px">
+          <label style="width:auto">IV</label>
+          <input type="range" id="oc_v" min="0.05" max="1" step="0.01" value="0.25">
+          <span class="val" id="oc_v_v">25%</span>
+        </div>
+        <div class="segmented" id="oc_filter" style="font-size:11px">
+          <button data-f="all" class="active">All</button>
+          <button data-f="itm">ITM</button>
+          <button data-f="otm">OTM</button>
+        </div>
+      </div>
+      <div id="oc_chain" class="opt-chain"></div>
+      <p class="sub" style="font-size:11px;margin-top:10px;line-height:1.5">
+        <b>How to read it:</b> Bid = highest buyer price, Ask = lowest seller price (you buy at Ask, sell at Bid). Tighter spread = more liquid.
+        Volume = contracts traded today. Open Interest = contracts still open. IV = implied volatility priced into that strike.
+        Delta = price change per $1 stock move (~0.50 for ATM calls). The ticker format <code>XXX 270317 100C</code> = ticker + expiry + strike + C/P.
+      </p>
     </div>
   </div>
 
@@ -2991,6 +3041,130 @@ function renderGloss(filter=''){
 }
 renderGloss('');
 $('#gloss_search').addEventListener('input',e=>renderGloss(e.target.value));
+
+/* ========= moomoo-style Option Chain ========= */
+(function setupOptionChain(){
+  const state = { S:100, t:30, v:0.25, filter:'all' };
+  const $oc = id => document.getElementById(id);
+  const fmtP = v => v.toFixed(2);
+  const fmtI = v => v>=1000 ? (v/1000).toFixed(1)+'k' : v;
+  const fmtIV = v => (v*100).toFixed(1)+'%';
+  const fmtD = v => (v>=0?'+':'')+v.toFixed(2);
+
+  function renderChain(){
+    const { S, t, v, filter } = state;
+    const r = 0.04;
+    // strikes: ±5 around spot at $5 spacing, rounded so spot is a strike
+    const step = 5;
+    const baseK = Math.round(S/step)*step;
+    const strikes = [];
+    for (let i = -5; i <= 5; i++) strikes.push(baseK + i*step);
+    // deterministic pseudo-random volume/OI based on strike distance from spot
+    const volOI = K => {
+      const dist = Math.abs(K - S);
+      const peak = 1 - dist/30;              // peak at ATM, decay away
+      const decay = Math.max(0, peak);
+      // pseudo-random but stable per strike
+      const seed = Math.abs(Math.sin(K * 12.9898) * 43758.5453) % 1;
+      const seed2 = Math.abs(Math.sin(K * 78.233) * 43758.5453) % 1;
+      const volume = Math.floor(decay * (3000 + seed * 8000));
+      const oi = Math.floor(decay * (8000 + seed2 * 25000));
+      return { volume, oi };
+    };
+    const ticker = 'AAPL';
+    const ddmmyy = () => {
+      const d = new Date(); d.setDate(d.getDate() + t);
+      const dd = String(d.getDate()).padStart(2,'0');
+      const mm = String(d.getMonth()+1).padStart(2,'0');
+      const yy = String(d.getFullYear()).slice(-2);
+      return dd+mm+yy;
+    };
+    const expStr = ddmmyy();
+
+    const itmCall = K => K < S;   // call ITM when strike < spot
+    const itmPut  = K => K > S;
+    const showK = K => {
+      if (filter === 'all') return true;
+      if (filter === 'itm') return itmCall(K) || itmPut(K);
+      return !itmCall(K) && !itmPut(K);   // OTM
+    };
+
+    const rows = strikes.filter(showK).map(K => {
+      const c = bs('call', S, K, t, v, r);
+      const p = bs('put',  S, K, t, v, r);
+      const cMid = c.price, pMid = p.price;
+      const cBid = Math.max(0.01, cMid - 0.02), cAsk = cMid + 0.02;
+      const pBid = Math.max(0.01, pMid - 0.02), pAsk = pMid + 0.02;
+      const { volume: cVol, oi: cOI } = volOI(K);
+      const { volume: pVol, oi: pOI } = volOI(K + 0.5);
+      const maxVol = Math.max(cVol, pVol, 1);
+      return `<tr>
+        <td class="dim">${ticker} ${expStr} ${K}C</td>
+        <td>${fmtP(cBid)}</td>
+        <td>${fmtP(cAsk)}</td>
+        <td>${fmtI(cVol)}</td>
+        <td>${fmtI(cOI)}</td>
+        <td>${fmtIV(v)}</td>
+        <td class="${c.delta>=0?'pos-num':'neg-num'}">${fmtD(c.delta)}</td>
+        <td class="strike">$${K}</td>
+        <td class="${p.delta>=0?'pos-num':'neg-num'}">${fmtD(p.delta)}</td>
+        <td>${fmtIV(v)}</td>
+        <td>${fmtI(pOI)}</td>
+        <td>${fmtI(pVol)}</td>
+        <td>${fmtP(pBid)}</td>
+        <td>${fmtP(pAsk)}</td>
+        <td class="dim">${ticker} ${expStr} ${K}P</td>
+      </tr>`;
+    }).join('');
+
+    const header = `<tr>
+      <th class="call-h">Contract</th>
+      <th class="call-h">Bid</th>
+      <th class="call-h">Ask</th>
+      <th class="call-h">Vol</th>
+      <th class="call-h">OI</th>
+      <th class="call-h">IV</th>
+      <th class="call-h">Δ</th>
+      <th class="strike">Strike</th>
+      <th class="put-h">Δ</th>
+      <th class="put-h">IV</th>
+      <th class="put-h">OI</th>
+      <th class="put-h">Vol</th>
+      <th class="put-h">Bid</th>
+      <th class="put-h">Ask</th>
+      <th class="put-h">Contract</th>
+    </tr>`;
+
+    $oc('oc_chain').innerHTML = `<table><thead>${header}</thead><tbody>${rows}</tbody></table>`;
+  }
+
+  // wire sliders
+  const bind = (id, key, fmt, parse) => {
+    const el = $oc(id), lbl = $oc(id+'_v');
+    el.addEventListener('input', () => {
+      state[key] = parse ? parse(el.value) : +el.value;
+      lbl.textContent = fmt(state[key]);
+      renderChain();
+    });
+  };
+  bind('oc_S','S', v=>'$'+v);
+  bind('oc_t','t', v=>v+'');
+  bind('oc_v','v', v=>(v*100).toFixed(0)+'%', v=>+v);
+  // filter segmented
+  $oc('oc_filter').querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => {
+      $oc('oc_filter').querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      state.filter = b.dataset.f;
+      renderChain();
+    });
+  });
+  // re-render when the tab becomes visible (so sliders are in sync)
+  document.querySelectorAll('#proTabs button').forEach(b => {
+    b.addEventListener('click', () => { if (b.dataset.tab === 'p-chain') renderChain(); });
+  });
+  renderChain();
+})();
 
 /* ========= CHAOS MODE: the tab words come alive and bounce around the UI ========= */
 (function setupChaos(){
