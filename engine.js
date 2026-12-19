@@ -251,85 +251,117 @@ const MARKET_EVENTS = {
   bullish: {
     name:'Bullish breakout', icon:'📈',
     desc:'Stock trends up. Calls gain, puts bleed.',
-    days:20, drift:0.45, volMul:1.15, ivMul:1.05, jump:null
+    days:20,
+    // drift/vol/iv are ranges — each run picks a random magnitude within them,
+    // so two "bullish breakouts" aren't identical. Drift is strong enough to
+    // actually show through over a ~20-day window (per-day vol noise otherwise
+    // drowns it out).
+    driftMin:1.8, driftMax:3.2, volMulMin:1.05, volMulMax:1.35, ivMulMin:0.95, ivMulMax:1.20,
+    jump:null
   },
   bearish: {
     name:'Bearish sell-off', icon:'📉',
     desc:'Stock trends down. Vol spikes as it falls.',
-    days:20, drift:-0.55, volMul:1.30, ivMul:1.25, jump:null
+    days:20,
+    driftMin:-3.5, driftMax:-2.0, volMulMin:1.20, volMulMax:1.55, ivMulMin:1.15, ivMulMax:1.45,
+    jump:null
   },
   sideways: {
     name:'Sideways', icon:'↔️',
     desc:'Stock chops flat. Theta is your friend (or enemy).',
-    days:25, drift:0.0, volMul:0.85, ivMul:0.9, jump:null
+    days:25,
+    driftMin:-0.3, driftMax:0.3, volMulMin:0.70, volMulMax:0.95, ivMulMin:0.80, ivMulMax:1.00,
+    jump:null
   },
   vol_spike: {
     name:'Volatility spike', icon:'🌊',
     desc:'Realized vol soars. IV follows. Stock whipsaws.',
-    days:18, drift:0.0, volMul:1.6, ivMul:1.5, jump:null
+    days:18,
+    driftMin:-0.4, driftMax:0.4, volMulMin:1.40, volMulMax:1.90, ivMulMin:1.35, ivMulMax:1.70,
+    jump:null
   },
   iv_crush: {
     name:'IV crush', icon:'💨',
     desc:'IV collapses after an event. Option prices fall even if spot didn\'t move.',
-    days:14, drift:0.05, volMul:0.9, ivMul:0.4, jump:null
+    days:14,
+    driftMin:-0.2, driftMax:0.5, volMulMin:0.80, volMulMax:1.00, ivMulMin:0.30, ivMulMax:0.55,
+    jump:null
   },
   earnings: {
     name:'Earnings', icon:'📊',
     desc:'Big move on day 1 + IV crush. The classic earnings reaction.',
-    days:18, drift:0.0, volMul:1.1, ivMul:0.5,
-    jump:{onDay:1, mag:0.12}  // ±12% gap on day 1
+    days:18,
+    driftMin:-0.3, driftMax:0.3, volMulMin:1.00, volMulMax:1.25, ivMulMin:0.40, ivMulMax:0.60,
+    // gap magnitude + direction randomized per run — can gap up or down
+    jump:{onDay:1, magMin:-0.14, magMax:0.14}
   },
   gap_up: {
     name:'Gap up', icon:'⬆️',
     desc:'Overnight gap up on day 1. Bypasses intraday stops.',
-    days:18, drift:0.1, volMul:1.0, ivMul:1.1,
-    jump:{onDay:1, mag:0.08}
+    days:18,
+    driftMin:0.3, driftMax:0.9, volMulMin:0.95, volMulMax:1.15, ivMulMin:1.00, ivMulMax:1.25,
+    jump:{onDay:1, magMin:0.05, magMax:0.13}
   },
   gap_down: {
     name:'Gap down', icon:'⬇️',
     desc:'Overnight gap down on day 1. Long options get hit.',
-    days:18, drift:-0.1, volMul:1.0, ivMul:1.15,
-    jump:{onDay:1, mag:-0.08}
+    days:18,
+    driftMin:-0.9, driftMax:-0.3, volMulMin:0.95, volMulMax:1.15, ivMulMin:1.05, ivMulMax:1.30,
+    jump:{onDay:1, magMin:-0.13, magMax:-0.05}
   },
   fed_shock: {
     name:'Fed shock', icon:'🏛️',
     desc:'Rate surprise on day 1. Spot drops, IV spikes.',
-    days:18, drift:-0.2, volMul:1.2, ivMul:1.4,
-    jump:{onDay:1, mag:-0.05}
+    days:18,
+    driftMin:-1.2, driftMax:-0.4, volMulMin:1.10, volMulMax:1.40, ivMulMin:1.25, ivMulMax:1.60,
+    jump:{onDay:1, magMin:-0.08, magMax:-0.02}
   },
   mean_revert: {
     name:'Mean revert', icon:'🌤️',
     desc:'Vol calms, IV mean-reverts lower. Theta becomes your friend.',
-    days:20, drift:0.0, volMul:0.7, ivMul:0.75, jump:null
+    days:20,
+    driftMin:-0.2, driftMax:0.4, volMulMin:0.60, volMulMax:0.85, ivMulMin:0.65, ivMulMax:0.85,
+    jump:null
   }
 };
 
 /* Generate a full path (array of {day, spot, iv}) for an event starting from
-   {startSpot, startIV, baseVol}. Deterministic-ish except the rng is fresh. */
+   {startSpot, startIV, baseVol}. Each run samples drift/vol/iv multipliers from
+   the event's ranges, so two runs of the same category differ in magnitude. */
 function generateEventPath(eventKey, startSpot, startIV, baseVol){
   const ev = MARKET_EVENTS[eventKey];
   if (!ev) throw new Error('unknown event '+eventKey);
+  // sample per-run magnitudes
+  const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+  const drift = rand(ev.driftMin, ev.driftMax);
+  const volMul = rand(ev.volMulMin, ev.volMulMax);
+  const ivMul = rand(ev.ivMulMin, ev.ivMulMax);
+  let jumpMag = null;
+  if (ev.jump){
+    // jump.mag can be negative (gap_down/fed_shock) or a signed range (earnings ±)
+    jumpMag = rand(ev.jump.magMin, ev.jump.magMax);
+  }
   const path = [];
   let S = startSpot;
   let iv = startIV;
-  const vol = baseVol * ev.volMul;
+  const vol = baseVol * volMul;
   for (let d=0; d<=ev.days; d++){
     path.push({day:d, spot:S, iv});
     if (d < ev.days){
-      // one-shot gap jump
       if (ev.jump && d === ev.jump.onDay){
-        S = S * (1 + ev.jump.mag + (Math.random()-0.5)*0.04);
+        // gap jump with a little noise around the sampled magnitude
+        S = S * (1 + jumpMag + (Math.random()-0.5)*0.03);
       } else {
         const dt = 1/365;
-        S = S * Math.exp((ev.drift - 0.5*vol*vol)*dt + vol*Math.sqrt(dt)*gauss());
+        S = S * Math.exp((drift - 0.5*vol*vol)*dt + vol*Math.sqrt(dt)*gauss());
       }
-      // IV evolves toward ivMul * startIV
-      const targetIV = startIV * ev.ivMul;
-      iv = iv + (targetIV - iv) * 0.15;  // mean-revert toward target
+      const targetIV = startIV * ivMul;
+      iv = iv + (targetIV - iv) * 0.15;
       iv = Math.max(0.05, Math.min(1.5, iv));
     }
   }
-  return {path, event:ev};
+  // attach the realized magnitudes so callers can display them if they want
+  return {path, event:ev, realized:{drift, volMul, ivMul, jumpMag}};
 }
 
 /* expose to window */
