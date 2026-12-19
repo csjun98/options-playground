@@ -5,38 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Options Playground</title>
 <style>
-  /* ========= Apple-style design system ========= */
-  /* Light theme (default) — clean, airy, restrained color */
+  /* ========= moomoo-inspired design system ========= */
+  /* Light theme (default) — moomoo brand blue (#1676F6) + orange accent (#FF9500) */
   :root{
-    --bg:#fbfbfd; --bg-elevated:#ffffff;
-    --surface:#ffffff; --surface-2:#f5f5f7; --surface-3:#ebebef;
-    --ink:#1d1d1f; --ink-soft:#424245; --dim:#86868b; --dimmer:#aeaeb2;
-    --acc:#0071e3; --acc-hover:#0077ed; --acc-soft:rgba(0,113,227,.08);
-    --green:#34c759; --green-soft:rgba(52,199,89,.10);
-    --red:#ff3b30; --red-soft:rgba(255,59,48,.10);
-    --yellow:#ff9f0a; --yellow-soft:rgba(255,159,10,.10);
-    --purple:#af52de; --purple-soft:rgba(175,82,222,.08);
-    --line:#d2d2d7; --line-soft:#e8e8ed;
-    --shadow-sm:0 1px 2px rgba(0,0,0,.04),0 1px 1px rgba(0,0,0,.03);
-    --shadow:0 4px 12px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.04);
-    --shadow-lg:0 12px 32px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.04);
-    --radius:16px; --radius-sm:12px; --radius-xs:10px; --radius-pill:999px;
+    --bg:#f7f9fc; --bg-elevated:#ffffff;
+    --surface:#ffffff; --surface-2:#f0f4fa; --surface-3:#e3e9f2;
+    --ink:#14181f; --ink-soft:#3a4150; --dim:#7a8499; --dimmer:#9aa3b5;
+    --acc:#1676f6; --acc-hover:#0a6cff; --acc-soft:rgba(22,118,246,.10);
+    --green:#22b06e; --green-soft:rgba(34,176,110,.12);
+    --red:#e84a4a; --red-soft:rgba(232,74,74,.10);
+    --yellow:#ff9500; --yellow-soft:rgba(255,149,0,.12);
+    --purple:#7a5af8; --purple-soft:rgba(122,90,248,.10);
+    --line:#d6deea; --line-soft:#e6ecf3;
+    --shadow-sm:0 1px 2px rgba(20,24,31,.04),0 1px 1px rgba(20,24,31,.03);
+    --shadow:0 4px 12px rgba(20,24,31,.08),0 1px 3px rgba(20,24,31,.05);
+    --shadow-lg:0 12px 32px rgba(22,118,246,.10),0 2px 6px rgba(20,24,31,.05);
+    --radius:14px; --radius-sm:10px; --radius-xs:8px; --radius-pill:999px;
     --ease:cubic-bezier(.4,0,.2,1);
     --ease-spring:cubic-bezier(.34,1.56,.64,1);
   }
   [data-theme="dark"]{
-    --bg:#000000; --bg-elevated:#1c1c1e;
-    --surface:#1c1c1e; --surface-2:#2c2c2e; --surface-3:#3a3a3c;
-    --ink:#f5f5f7; --ink-soft:#e5e5e7; --dim:#98989d; --dimmer:#636366;
-    --acc:#0a84ff; --acc-hover:#409cff; --acc-soft:rgba(10,132,255,.16);
-    --green:#30d158; --green-soft:rgba(48,209,88,.14);
-    --red:#ff453a; --red-soft:rgba(255,69,58,.14);
-    --yellow:#ffd60a; --yellow-soft:rgba(255,214,10,.12);
-    --purple:#bf5af2; --purple-soft:rgba(191,90,242,.14);
-    --line:#38383a; --line-soft:#2c2c2e;
-    --shadow-sm:0 1px 2px rgba(0,0,0,.3);
-    --shadow:0 4px 12px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.2);
-    --shadow-lg:0 12px 32px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);
+    --bg:#0b0e13; --bg-elevated:#14181f;
+    --surface:#14181f; --surface-2:#1e2530; --surface-3:#2a3340;
+    --ink:#eef2f8; --ink-soft:#c8d0dc; --dim:#8a94a8; --dimmer:#5a6478;
+    --acc:#2d8bff; --acc-hover:#4a9eff; --acc-soft:rgba(45,139,255,.18);
+    --green:#22b06e; --green-soft:rgba(34,176,110,.18);
+    --red:#ff5c5c; --red-soft:rgba(255,92,92,.16);
+    --yellow:#ff9500; --yellow-soft:rgba(255,149,0,.16);
+    --purple:#9a7aff; --purple-soft:rgba(154,122,255,.18);
+    --line:#2a3340; --line-soft:#1e2530;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+    --shadow:0 4px 12px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.3);
+    --shadow-lg:0 12px 32px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.4);
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",Roboto,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.01em}
@@ -55,7 +55,7 @@
   .app-header{margin-bottom:28px}
   .header-row{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
   h1{font-size:34px;margin:0;letter-spacing:-.03em;font-weight:700;line-height:1.1}
-  h1 .accent{background:linear-gradient(135deg,var(--acc),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1 .accent{background:linear-gradient(135deg,var(--acc),var(--yellow));-webkit-background-clip:text;background-clip:text;color:transparent}
   .tagline{color:var(--dim);font-size:15px;margin-top:6px;max-width:560px;line-height:1.45}
   .header-controls{display:flex;align-items:center;gap:10px}
   .theme-toggle{width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .25s var(--ease);padding:0;font-size:15px}
