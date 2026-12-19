@@ -770,7 +770,17 @@
     <div class="card">
       <h2 style="margin-top:0">Option Chain <span class="pill pro" style="margin-left:6px">moomoo-style</span></h2>
       <p class="sub" style="margin:0 0 12px">This is how moomoo displays option contracts. <b>Calls on the left</b>, <b>strike in the center</b>, <b>puts on the right</b>. Each row is one contract. Learn to read Bid/Ask, Volume, Open Interest, IV, and Delta — the columns you'll use every day on moomoo.</p>
-      <div class="row" style="align-items:center;margin-bottom:10px;gap:14px;flex-wrap:wrap">
+
+      <div class="segmented" id="oc_mode" style="font-size:11px;margin-bottom:12px">
+        <button data-mode="real" class="active">Real moomoo data</button>
+        <button data-mode="playground">Playground (simulated)</button>
+      </div>
+
+      <div id="oc_real_banner" class="callout" style="margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span id="oc_real_meta" style="font-size:12px;color:var(--dim)"></span>
+      </div>
+
+      <div id="oc_playground_controls" class="row" style="align-items:center;margin-bottom:10px;gap:14px;flex-wrap:wrap;display:none">
         <div class="slider" style="margin:0;grid-template-columns:auto 140px 48px">
           <label style="width:auto">Spot</label>
           <input type="range" id="oc_S" min="50" max="200" step="1" value="100">
@@ -797,6 +807,9 @@
         <b>How to read it:</b> Bid = highest buyer price, Ask = lowest seller price (you buy at Ask, sell at Bid). Tighter spread = more liquid.
         Volume = contracts traded today. Open Interest = contracts still open. IV = implied volatility priced into that strike.
         Delta = price change per $1 stock move (~0.50 for ATM calls). The ticker format <code>XXX 270317 100C</code> = ticker + expiry + strike + C/P.
+      </p>
+      <p id="oc_real_note" class="sub" style="font-size:11px;margin-top:8px;line-height:1.5;color:var(--dim)">
+        Real data captured from moomoo OpenAPI on <b>Dec 18 2026</b> (AAPL closed at $337.76). Static site can't fetch live data, so this is a frozen snapshot — open moomoo for real-time quotes.
       </p>
     </div>
   </div>
@@ -3044,27 +3057,81 @@ $('#gloss_search').addEventListener('input',e=>renderGloss(e.target.value));
 
 /* ========= moomoo-style Option Chain ========= */
 (function setupOptionChain(){
-  const state = { S:100, t:30, v:0.25, filter:'all' };
+  const state = { mode: 'real', S:100, t:30, v:0.25, filter:'all', snapshot:null };
   const $oc = id => document.getElementById(id);
-  const fmtP = v => v.toFixed(2);
-  const fmtI = v => v>=1000 ? (v/1000).toFixed(1)+'k' : v;
+  const fmtP = v => (v==null||isNaN(v)) ? '–' : v.toFixed(2);
+  const fmtI = v => (v==null||isNaN(v)) ? '–' : (v>=1000 ? (v/1000).toFixed(1)+'k' : v);
+  const fmtIVreal = v => (v==null||!v) ? '–' : v.toFixed(1)+'%';
   const fmtIV = v => (v*100).toFixed(1)+'%';
-  const fmtD = v => (v>=0?'+':'')+v.toFixed(2);
+  const fmtD = v => (v==null||isNaN(v)) ? '–' : ((v>=0?'+':'')+v.toFixed(2));
 
-  function renderChain(){
+  function renderHeader(){
+    return `<tr>
+      <th class="call-h">Contract</th>
+      <th class="call-h">Bid</th>
+      <th class="call-h">Ask</th>
+      <th class="call-h">Vol</th>
+      <th class="call-h">OI</th>
+      <th class="call-h">IV</th>
+      <th class="call-h">Δ</th>
+      <th class="strike">Strike</th>
+      <th class="put-h">Δ</th>
+      <th class="put-h">IV</th>
+      <th class="put-h">OI</th>
+      <th class="put-h">Vol</th>
+      <th class="put-h">Bid</th>
+      <th class="put-h">Ask</th>
+      <th class="put-h">Contract</th>
+    </tr>`;
+  }
+
+  function renderReal(){
+    const snap = state.snapshot;
+    if (!snap) { $oc('oc_chain').innerHTML = '<p class="sub">Loading moomoo snapshot…</p>'; return; }
+    const S = snap.spot;
+    const itmCall = K => K < S;
+    const itmPut  = K => K > S;
+    const showK = row => {
+      if (state.filter === 'all') return true;
+      if (state.filter === 'itm') return itmCall(row.strike) || itmPut(row.strike);
+      return !itmCall(row.strike) && !itmPut(row.strike);
+    };
+    const rows = snap.strikes.filter(showK).map(row => {
+      const K = row.strike;
+      const c = row.call || {}, p = row.put || {};
+      return `<tr>
+        <td class="dim">${c.code||''}</td>
+        <td>${fmtP(c.bid)}</td>
+        <td>${fmtP(c.ask)}</td>
+        <td>${fmtI(c.volume)}</td>
+        <td>${fmtI(c.openInterest)}</td>
+        <td>${fmtIVreal(c.iv)}</td>
+        <td class="${(c.delta||0)>=0?'pos-num':'neg-num'}">${fmtD(c.delta)}</td>
+        <td class="strike">$${K}</td>
+        <td class="${(p.delta||0)>=0?'pos-num':'neg-num'}">${fmtD(p.delta)}</td>
+        <td>${fmtIVreal(p.iv)}</td>
+        <td>${fmtI(p.openInterest)}</td>
+        <td>${fmtI(p.volume)}</td>
+        <td>${fmtP(p.bid)}</td>
+        <td>${fmtP(p.ask)}</td>
+        <td class="dim">${p.code||''}</td>
+      </tr>`;
+    }).join('');
+    $oc('oc_chain').innerHTML = `<table><thead>${renderHeader()}</thead><tbody>${rows}</tbody></table>`;
+    $oc('oc_real_meta').textContent = `${snap.symbol} · spot $${snap.spot.toFixed(2)} · expiry ${snap.expiryLabel} (${snap.dte} DTE) · ${snap.strikes.length} strikes · captured ${snap.dataDate}`;
+  }
+
+  function renderPlayground(){
     const { S, t, v, filter } = state;
     const r = 0.04;
-    // strikes: ±5 around spot at $5 spacing, rounded so spot is a strike
     const step = 5;
     const baseK = Math.round(S/step)*step;
     const strikes = [];
     for (let i = -5; i <= 5; i++) strikes.push(baseK + i*step);
-    // deterministic pseudo-random volume/OI based on strike distance from spot
     const volOI = K => {
       const dist = Math.abs(K - S);
-      const peak = 1 - dist/30;              // peak at ATM, decay away
+      const peak = 1 - dist/30;
       const decay = Math.max(0, peak);
-      // pseudo-random but stable per strike
       const seed = Math.abs(Math.sin(K * 12.9898) * 43758.5453) % 1;
       const seed2 = Math.abs(Math.sin(K * 78.233) * 43758.5453) % 1;
       const volume = Math.floor(decay * (3000 + seed * 8000));
@@ -3080,15 +3147,13 @@ $('#gloss_search').addEventListener('input',e=>renderGloss(e.target.value));
       return dd+mm+yy;
     };
     const expStr = ddmmyy();
-
-    const itmCall = K => K < S;   // call ITM when strike < spot
+    const itmCall = K => K < S;
     const itmPut  = K => K > S;
     const showK = K => {
       if (filter === 'all') return true;
       if (filter === 'itm') return itmCall(K) || itmPut(K);
-      return !itmCall(K) && !itmPut(K);   // OTM
+      return !itmCall(K) && !itmPut(K);
     };
-
     const rows = strikes.filter(showK).map(K => {
       const c = bs('call', S, K, t, v, r);
       const p = bs('put',  S, K, t, v, r);
@@ -3097,7 +3162,6 @@ $('#gloss_search').addEventListener('input',e=>renderGloss(e.target.value));
       const pBid = Math.max(0.01, pMid - 0.02), pAsk = pMid + 0.02;
       const { volume: cVol, oi: cOI } = volOI(K);
       const { volume: pVol, oi: pOI } = volOI(K + 0.5);
-      const maxVol = Math.max(cVol, pVol, 1);
       return `<tr>
         <td class="dim">${ticker} ${expStr} ${K}C</td>
         <td>${fmtP(cBid)}</td>
@@ -3116,41 +3180,50 @@ $('#gloss_search').addEventListener('input',e=>renderGloss(e.target.value));
         <td class="dim">${ticker} ${expStr} ${K}P</td>
       </tr>`;
     }).join('');
-
-    const header = `<tr>
-      <th class="call-h">Contract</th>
-      <th class="call-h">Bid</th>
-      <th class="call-h">Ask</th>
-      <th class="call-h">Vol</th>
-      <th class="call-h">OI</th>
-      <th class="call-h">IV</th>
-      <th class="call-h">Δ</th>
-      <th class="strike">Strike</th>
-      <th class="put-h">Δ</th>
-      <th class="put-h">IV</th>
-      <th class="put-h">OI</th>
-      <th class="put-h">Vol</th>
-      <th class="put-h">Bid</th>
-      <th class="put-h">Ask</th>
-      <th class="put-h">Contract</th>
-    </tr>`;
-
-    $oc('oc_chain').innerHTML = `<table><thead>${header}</thead><tbody>${rows}</tbody></table>`;
+    $oc('oc_chain').innerHTML = `<table><thead>${renderHeader()}</thead><tbody>${rows}</tbody></table>`;
   }
 
-  // wire sliders
+  function renderChain(){
+    if (state.mode === 'real') renderReal();
+    else renderPlayground();
+  }
+
+  function setMode(m){
+    state.mode = m;
+    $oc('oc_mode').querySelectorAll('button').forEach(x=>x.classList.toggle('active', x.dataset.mode===m));
+    $oc('oc_playground_controls').style.display = (m==='playground') ? 'flex' : 'none';
+    $oc('oc_real_banner').style.display = (m==='real') ? 'flex' : 'none';
+    $oc('oc_real_note').style.display = (m==='real') ? 'block' : 'none';
+    // filter segmented is shared; show only in playground (real snapshot is short enough to show all)
+    $oc('oc_filter').style.display = (m==='playground') ? '' : 'none';
+    renderChain();
+  }
+
+  // fetch snapshot
+  fetch('option-chain-snapshot.json')
+    .then(r => r.json())
+    .then(snap => { state.snapshot = snap; if (state.mode==='real') renderReal(); })
+    .catch(() => {
+      $oc('oc_real_meta').textContent = 'Could not load moomoo snapshot — switch to Playground mode.';
+    });
+
+  // mode segmented
+  $oc('oc_mode').querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => setMode(b.dataset.mode));
+  });
+  // playground sliders
   const bind = (id, key, fmt, parse) => {
     const el = $oc(id), lbl = $oc(id+'_v');
     el.addEventListener('input', () => {
       state[key] = parse ? parse(el.value) : +el.value;
       lbl.textContent = fmt(state[key]);
-      renderChain();
+      if (state.mode==='playground') renderChain();
     });
   };
   bind('oc_S','S', v=>'$'+v);
   bind('oc_t','t', v=>v+'');
   bind('oc_v','v', v=>(v*100).toFixed(0)+'%', v=>+v);
-  // filter segmented
+  // filter segmented (shared; only visible in playground)
   $oc('oc_filter').querySelectorAll('button').forEach(b => {
     b.addEventListener('click', () => {
       $oc('oc_filter').querySelectorAll('button').forEach(x=>x.classList.remove('active'));
@@ -3159,11 +3232,11 @@ $('#gloss_search').addEventListener('input',e=>renderGloss(e.target.value));
       renderChain();
     });
   });
-  // re-render when the tab becomes visible (so sliders are in sync)
+  // re-render when the tab becomes visible
   document.querySelectorAll('#proTabs button').forEach(b => {
     b.addEventListener('click', () => { if (b.dataset.tab === 'p-chain') renderChain(); });
   });
-  renderChain();
+  setMode('real');
 })();
 
 /* ========= CHAOS MODE: the tab words come alive and bounce around the UI ========= */
