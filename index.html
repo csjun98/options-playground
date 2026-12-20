@@ -672,6 +672,8 @@
             <option value="cash_secured_put">Cash-Secured Put</option>
             <option value="bull_call_spread">Bull Call Spread</option>
             <option value="bear_put_spread">Bear Put Spread</option>
+            <option value="bull_put_spread">Bull Put Spread</option>
+            <option value="bear_call_spread">Bear Call Spread</option>
             <option value="iron_condor">Iron Condor</option>
             <option value="straddle">Long Straddle</option>
             <option value="strangle">Long Strangle</option>
@@ -2625,6 +2627,8 @@ const PRESETS={
   cash_secured_put:[{type:'put',pos:'short',K:95,qty:1}],
   bull_call_spread:[{type:'call',pos:'long',K:95,qty:1},{type:'call',pos:'short',K:110,qty:1}],
   bear_put_spread:[{type:'put',pos:'long',K:105,qty:1},{type:'put',pos:'short',K:90,qty:1}],
+  bull_put_spread:[{type:'put',pos:'short',K:95,qty:1},{type:'put',pos:'long',K:90,qty:1}],
+  bear_call_spread:[{type:'call',pos:'short',K:105,qty:1},{type:'call',pos:'long',K:110,qty:1}],
   iron_condor:[{type:'put',pos:'long',K:85,qty:1},{type:'put',pos:'short',K:90,qty:1},{type:'call',pos:'short',K:110,qty:1},{type:'call',pos:'long',K:115,qty:1}],
   straddle:[{type:'call',pos:'long',K:100,qty:1},{type:'put',pos:'long',K:100,qty:1}],
   strangle:[{type:'call',pos:'long',K:110,qty:1},{type:'put',pos:'long',K:90,qty:1}],
@@ -2756,6 +2760,8 @@ function updateStrategy(){
     cash_secured_put:'Cash-secured put: willing to buy at strike.',
     bull_call_spread:'Bull call spread: cheaper than naked long call, capped profit.',
     bear_put_spread:'Bear put spread: bearish, defined risk.',
+    bull_put_spread:'Bull put spread: credit spread. Profit if stock stays above short put.',
+    bear_call_spread:'Bear call spread: credit spread. Profit if stock stays below short call.',
     iron_condor:'Iron condor: neutral, range-bound profit, defined risk both sides.',
     straddle:'Long straddle: big move either direction.',
     strangle:'Long strangle: like straddle, cheaper, needs bigger move.',
@@ -2972,8 +2978,10 @@ const GLOSS=[
   ['Black-Scholes','Standard European option pricing model. Inputs: S,K,T,σ,r.'],
   ['Covered call','Own shares + sell call. Income strategy.'],
   ['Cash-secured put','Sell put, hold cash to buy at strike if assigned.'],
-  ['Bull call spread','Long lower-strike call + short higher-strike call.'],
-  ['Bear put spread','Long higher-strike put + short lower-strike put.'],
+  ['Bull call spread','Long lower-strike call + short higher-strike call. Debit spread.'],
+  ['Bear put spread','Long higher-strike put + short lower-strike put. Debit spread.'],
+  ['Bull put spread','Short higher-strike put + long lower-strike put. Credit spread — profit if stock stays above short put.'],
+  ['Bear call spread','Short lower-strike call + long higher-strike call. Credit spread — profit if stock stays below short call.'],
   ['Iron condor','Put spread + call spread, both OTM. Neutral, defined risk.'],
   ['Straddle','Long ATM call + ATM put at same strike. Big move either way.'],
   ['Strangle','Long OTM call + OTM put. Like straddle, cheaper, bigger move needed.'],
