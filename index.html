@@ -1087,7 +1087,7 @@ const PRO_LESSONS = [
     <div class="callout" style="font-size:16px;text-align:center;margin:14px 0">
       <b>C − P = S − K·e<sup>−rT</sup></b>
     </div>
-    <p>Read it as: <b>long call + short put</b> (left side) must equal <b>long stock + short bond</b> (right side, the strike discounted to today). Both sides deliver the same payoff at expiration — own the stock at strike K no matter what — so they must cost the same today, or there\'s an arbitrage.</p>
+    <p>Read it as: <b>long call + short put</b> (left side) must equal <b>long stock + borrowed PV(K)</b> (right side). "Short bond" here means you <i>borrowed</i> the present value of the strike — you received PV(K) = K·e<sup>−rT</sup> in cash today (by issuing/selling a zero-coupon bond) and owe K at expiry. So the right side is: own the stock today, financed by borrowing PV(K) at the risk-free rate. At expiry you owe K no matter what — and you own the stock no matter what. Same as the left side.</p>
     <p>Why it matters:</p>
     <ul>
       <li>If you know any three of {C, P, S, K}, you can solve for the fourth.</li>
