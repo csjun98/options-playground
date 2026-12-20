@@ -2702,10 +2702,18 @@ function updateStrategy(){
   }
   const fExp=S=>strategyPayoff(S).pnl;
   const fToday=S=>strategyTodayPnl(S);
+  // Auto-fit the payoff x-axis to the legs' strikes so the whole position is
+  // always visible (e.g. a $150-strike long call no longer sits at the right
+  // edge of a fixed $60–$160 chart). Buffer ±$40 around the strike range,
+  // clamped to a sane $10–$500 window.
+  const ks = strat.legs.map(l=>l.K);
+  const kMin = Math.min(...ks), kMax = Math.max(...ks);
+  const xMin = Math.max(10, Math.round((kMin - 40)/5)*5);
+  const xMax = Math.min(500, Math.round((kMax + 40)/5)*5);
   let minP=Infinity,maxP=-Infinity;const BEs=[];
-  let prev=fExp(50);
+  let prev=fExp(xMin);
   // fine 0.1-step scan for accurate breakevens; linear-interpolate the exact crossing
-  for(let S=50.1;S<=200;S+=0.1){
+  for(let S=xMin+0.1;S<=xMax;S+=0.1){
     const y=fExp(S);
     if(y<minP)minP=y; if(y>maxP)maxP=y;
     if((prev<0&&y>=0)||(prev>0&&y<=0)){
@@ -2715,15 +2723,15 @@ function updateStrategy(){
     }
     prev=y;
   }
-  const yMax200=fExp(200),yMin50=fExp(50);
-  if(yMax200>maxP)maxP=yMax200; if(yMin50>maxP)maxP=yMin50;
+  const yMaxX=fExp(xMax),yMinX=fExp(xMin);
+  if(yMaxX>maxP)maxP=yMaxX; if(yMinX>maxP)maxP=yMinX;
   const cost=strategyPayoff(strat.S).costToday;
   $('#str_cost').textContent=money(cost);
   $('#str_cost').className='v '+(cost>=0?'neg':'pos');
-  const slopeAt200=fExp(200)-fExp(199),slopeAt50=fExp(50)-fExp(51);
-  $('#str_maxloss').textContent=(slopeAt50<-0.1||slopeAt200<-0.1)?'Unbounded':money(minP);
+  const slopeAtMax=fExp(xMax)-fExp(xMax-1),slopeAtMin=fExp(xMin)-fExp(xMin+1);
+  $('#str_maxloss').textContent=(slopeAtMin<-0.1||slopeAtMax<-0.1)?'Unbounded':money(minP);
   $('#str_maxloss').className='v '+(minP>=0?'pos':'neg');
-  $('#str_maxgain').textContent=(slopeAt200>0.1||slopeAt50>0.1)?'Unbounded':money(maxP);
+  $('#str_maxgain').textContent=(slopeAtMax>0.1||slopeAtMin>0.1)?'Unbounded':money(maxP);
   $('#str_maxgain').className='v '+(maxP>=0?'pos':'neg');
   $('#str_be').textContent=BEs.length?BEs.map(b=>'$'+b.toFixed(1)).join(', '):'None';
   // portfolio greeks (sum across legs, sign-adjusted, each leg uses its own DTE)
@@ -2743,7 +2751,6 @@ function updateStrategy(){
   $('#str_pgamma').textContent=fmtG(pG);  $('#str_pgamma').className=clsG(pG);
   $('#str_ptheta').textContent=fmtG(pT);  $('#str_ptheta').className=clsG(pT);
   $('#str_pvega').textContent=fmtG(pV);   $('#str_pvega').className=clsG(pV);
-  const xMin=60,xMax=160;
   const onDrag=(newS)=>{
     strat.S = Math.round(newS);
     const elS = document.getElementById('str_S');
@@ -2780,6 +2787,16 @@ renderLegs(); updateStrategy();
     `<button class="event-btn" data-ev="${k}" title="${v.desc}"><span class="icon">${v.icon}</span>${v.name}</button>`
   ).join('');
   const strSim = { path:null, dayIdx:0, dayF:0, timer:null, running:false, eventKey:null, orig:null, legEntries:null };
+  // Generate a fresh path for the currently-selected event. Called on fireEvent
+  // AND when the user hits Play after a run completed — so each Play press gives
+  // a different route instead of replaying the same cached path.
+  function regenPath(){
+    if (!strSim.eventKey) return;
+    const gen = generateEventPath(strSim.eventKey, strSim.orig.S, strSim.orig.v, strSim.orig.v);
+    strSim.path = gen.path;
+    strSim.event = gen.event;
+    strSim.legEntries = strat.legs.map(l => bs(l.type, strSim.orig.S, l.K, l.t||strSim.orig.t, strSim.orig.v, 0.04).price);
+  }
   function fireEvent(key, opts){
     opts = opts || {};
     if (strSim.timer){ clearTimeout(strSim.timer); strSim.timer=null; }
@@ -2787,14 +2804,11 @@ renderLegs(); updateStrategy();
     strSim.eventKey = key;
     host.querySelectorAll('button').forEach(x=>x.classList.toggle('active', x.dataset.ev === key));
     const ev = MARKET_EVENTS[key];
-    const gen = generateEventPath(key, strat.S, strat.v, strat.v);
-    strSim.path = gen.path;
-    strSim.event = gen.event;
     strSim.dayIdx = 0;
     strSim.dayF = 0;
     strSim.running = false;
     strSim.orig = {S:strat.S, v:strat.v, t:strat.t};
-    strSim.legEntries = strat.legs.map(l => bs(l.type, strat.S, l.K, l.t||strat.t, strat.v, 0.04).price);
+    regenPath();
     document.getElementById('str_sim_panel').style.display = 'block';
     toast(ev.icon+' '+ev.name+(opts.silent?'':' — press Play'), 'success');
     renderStrSim();
@@ -2825,8 +2839,15 @@ renderLegs(); updateStrategy();
     }
   });
   document.getElementById('str_sim_play').addEventListener('click', ()=>{
-    if (!strSim.path){ toast('Pick an event first','error'); return; }
-    if (strSim.dayF >= strSim.path.length-1) strSim.dayF = 0;
+    if (!strSim.eventKey){ toast('Pick an event first','error'); return; }
+    // If the previous run finished (or there's no path), generate a fresh route
+    // so each Play press gives a different outcome for the same event.
+    if (!strSim.path || strSim.dayF >= strSim.path.length-1){
+      if (strSim.orig){ strat.S = strSim.orig.S; strat.v = strSim.orig.v; strat.t = strSim.orig.t; }
+      regenPath();
+      strSim.dayF = 0;
+      strSim.dayIdx = 0;
+    }
     strSim.running = true;
     document.getElementById('str_sim_play').disabled = true;
     // 60fps continuous animation: advance dayF at ~6 path-days/sec so a 20-day

@@ -253,17 +253,16 @@ const MARKET_EVENTS = {
     desc:'Stock trends up. Calls gain, puts bleed.',
     days:20,
     // drift/vol/iv are ranges — each run picks a random magnitude within them,
-    // so two "bullish breakouts" aren't identical. Drift is strong enough to
-    // actually show through over a ~20-day window (per-day vol noise otherwise
-    // drowns it out).
-    driftMin:1.8, driftMax:3.2, volMulMin:1.05, volMulMax:1.35, ivMulMin:0.95, ivMulMax:1.20,
+    // so two "bullish breakouts" aren't identical. Drift floor tuned so ~95%
+    // of runs end above start (markets are still random — ~3% can dip red).
+    driftMin:2.0, driftMax:3.4, volMulMin:1.05, volMulMax:1.35, ivMulMin:0.95, ivMulMax:1.20,
     jump:null
   },
   bearish: {
     name:'Bearish sell-off', icon:'📉',
     desc:'Stock trends down. Vol spikes as it falls.',
     days:20,
-    driftMin:-3.5, driftMax:-2.0, volMulMin:1.20, volMulMax:1.55, ivMulMin:1.15, ivMulMax:1.45,
+    driftMin:-3.4, driftMax:-2.0, volMulMin:1.20, volMulMax:1.55, ivMulMin:1.15, ivMulMax:1.45,
     jump:null
   },
   sideways: {
