@@ -701,7 +701,7 @@
         </div>
         <h3>Market</h3>
         <div class="slider"><label>Spot S</label>
-          <input type="range" id="str_S" min="50" max="200" step="1" value="100">
+          <input type="range" id="str_S" min="10" max="500" step="1" value="100">
           <span class="val" id="str_S_v">$100</span></div>
         <div class="slider"><label>Volatility σ</label>
           <input type="range" id="str_v" min="0.05" max="1" step="0.01" value="0.25">
@@ -2641,9 +2641,31 @@ function strBind(id,key,fmt,transform){
 }
 strBind('str_S','S',v=>'$'+v);
 strBind('str_v','v',v=>(v*100).toFixed(0)+'%',v=>+v);
-$('#str_load').addEventListener('click',()=>{const p=$('#str_preset').value;if(!p)return;strat.legs=PRESETS[p].map(l=>({...l}));renderLegs();updateStrategy();});
+// Snap Spot to a sensible starting point near the legs' strikes. For a single
+// strike, land exactly on it (ATM). For multi-leg, land on the average strike
+// so the position starts near its center. Clamped to the slider range.
+function snapSpotToLegs(){
+  if (!strat.legs.length) return;
+  const ks = strat.legs.map(l=>l.K);
+  const avg = ks.reduce((a,b)=>a+b,0) / ks.length;
+  const slider = document.getElementById('str_S');
+  const lo = +slider.min, hi = +slider.max;
+  strat.S = Math.round(Math.max(lo, Math.min(hi, avg)));
+  slider.value = strat.S;
+  const lbl = document.getElementById('str_S_v');
+  if (lbl) lbl.textContent = '$'+strat.S;
+}
+$('#str_load').addEventListener('click',()=>{const p=$('#str_preset').value;if(!p)return;strat.legs=PRESETS[p].map(l=>({...l}));snapSpotToLegs();renderLegs();updateStrategy();});
 $('#str_clear').addEventListener('click',()=>{strat.legs=[];renderLegs();updateStrategy();});
-$('#str_add').addEventListener('click',()=>{strat.legs.push({type:$('#str_add_type').value,pos:$('#str_add_pos').value,K:+$('#str_add_K').value,qty:+$('#str_add_qty').value||1,t:+$('#str_add_t').value||30});renderLegs();updateStrategy();});
+$('#str_add').addEventListener('click',()=>{
+  const wasEmpty = !strat.legs.length;
+  strat.legs.push({type:$('#str_add_type').value,pos:$('#str_add_pos').value,K:+$('#str_add_K').value,qty:+$('#str_add_qty').value||1,t:+$('#str_add_t').value||30});
+  // Snap Spot to the first leg's strike so the user starts ATM rather than
+  // at a stale $100 default. Only on the first leg — after that, leave Spot
+  // alone so building a multi-leg position doesn't yank it around.
+  if (wasEmpty) snapSpotToLegs();
+  renderLegs();updateStrategy();
+});
 function renderLegs(){
   const tb=$('#str_legs');
   const r=0.04;
