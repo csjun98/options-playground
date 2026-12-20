@@ -2863,9 +2863,11 @@ renderLegs(); updateStrategy();
   document.getElementById('str_sim_play').addEventListener('click', ()=>{
     if (!strSim.eventKey){ toast('Pick an event first','error'); return; }
     // If the previous run finished (or there's no path), generate a fresh route
-    // so each Play press gives a different outcome for the same event.
+    // so each Play press gives a different outcome for the same event. Use the
+    // CURRENT slider values (not the cached originals) so the user can drag
+    // Spot between runs and the next Play starts from the new spot.
     if (!strSim.path || strSim.dayF >= strSim.path.length-1){
-      if (strSim.orig){ strat.S = strSim.orig.S; strat.v = strSim.orig.v; strat.t = strSim.orig.t; }
+      strSim.orig = {S:strat.S, v:strat.v, t:strat.t};
       regenPath();
       strSim.dayF = 0;
       strSim.dayIdx = 0;
