@@ -1088,11 +1088,11 @@ const PRO_LESSONS = [
       <b>C − P = S − K·e<sup>−rT</sup></b>
     </div>
     <p>Read it as: <b>long call + short put</b> (left side) must equal <b>long stock + borrowed PV(K)</b> (right side). "Short bond" here means you <i>borrowed</i> the present value of the strike — you received PV(K) = K·e<sup>−rT</sup> in cash today (by issuing/selling a zero-coupon bond) and owe K at expiry. So the right side is: own the stock today, financed by borrowing PV(K) at the risk-free rate. At expiry you owe K no matter what — and you own the stock no matter what. Same as the left side.</p>
-    <p>Why it matters:</p>
+    <p>Why it matters in practice:</p>
     <ul>
-      <li>If you know any three of {C, P, S, K}, you can solve for the fourth.</li>
-      <li>It\'s why ATM calls and puts trade at nearly the same premium (modulo carry).</li>
-      <li>It\'s the foundation of <b>synthetic positions</b> — the next lesson.</li>
+      <li>If you know any three of {C, P, S, K}, you can solve for the fourth — how market makers sanity-check quotes.</li>
+      <li>It is why ATM calls and puts trade at nearly the same premium (modulo carry).</li>
+      <li>It is the foundation of <b>synthetic positions</b> — rebuilding any option from the other pieces.</li>
     </ul>
     <div class="callout">With dividends, replace S with S−D (stock minus PV of dividends). For American options parity becomes an inequality (early-exercise premium breaks the exact equality).</div>
     ${quiz('Stock $100, strike $100, 1yr, rates 5%. PV(strike) = 100·e^(−0.05) = $95.12. Call is $10. What is the put?',
@@ -1100,130 +1100,28 @@ const PRO_LESSONS = [
       'P = C − S + K·e^(−rT) = 10 − 100 + 95.12 = $5.12. The put is worth less than the call because owning the stock costs carry (you could have earned interest on the $100).')}
     ${quiz('If C − P > S − K·e^(−rT), you should:',
       ['Buy the stock, sell the call, buy the put','Sell the stock, buy the call, sell the put','Do nothing','Buy both call and put'], 0,
-      'The left side is too expensive. Sell the call (collect C), buy the put (pay P), buy the stock (pay S), and you\'ve locked in K·e^(−rT) of certain value. Arbitrage.')}
-    ${quiz('On a non-dividend stock, an ATM call is trading at $8 and the ATM put (same strike/expiry) is at $6. Stock is $100, strike $100, rates 0. What\'s wrong?',
+      'The left side is too expensive. Sell the call (collect C), buy the put (pay P), buy the stock (pay S), and you have locked in K·e^(−rT) of certain value. Arbitrage.')}
+    ${quiz('On a non-dividend stock, an ATM call is trading at $8 and the ATM put (same strike/expiry) is at $6. Stock is $100, strike $100, rates 0. What is wrong?',
       ['Nothing — IV is just high','Arbitrage: call should be $6 too','Put should be $8 too','Arbitrage: C−P should equal S−K = 0'], 3,
       'With rates=0 and S=K, parity says C−P = 0 → they should be equal. C−P = $2 means you can arb: sell call, buy put, buy stock for $100, collect $2 now, deliver stock at strike at expiry. Risk-free $2.')}
     ${quiz('Why do ATM calls on dividend-paying stocks trade richer than ATM puts (same strike/expiry)?',
-      ['Calls carry dividend risk','Puts get the dividend adjustment','Because of early exercise','They don\'t — parity is symmetric'], 1,
-      'With dividends D, parity becomes C − P = S − D − K·e^(−rT). The dividend reduces the right side, so C − P is smaller (or negative) → calls trade cheaper relative to puts, or puts richer relative to calls. Deep ITM calls on dividend stocks can exercise early to capture the div.')}
+      ['Calls carry dividend risk','Puts get the dividend adjustment','Because of early exercise','They do not — parity is symmetric'], 1,
+      'With dividends D, parity becomes C − P = S − D − K·e^(−rT). The dividend reduces the right side, so C − P is smaller (or negative) → calls trade cheaper relative to puts, or puts richer relative to calls.')}
   `},
-  { nav:'2. Synthetics', body:`
-    <h2>Synthetic Positions</h2>
-    <p>Rearrange put-call parity and you can build <b>any</b> position out of the other three pieces. This is how market makers and pros think about every trade.</p>
-    <div class="callout" style="font-size:14px">
-      <b>Synthetic long call</b> = long put + long stock<br>
-      <b>Synthetic short call</b> = short put + short stock<br>
-      <b>Synthetic long put</b> = short call + short stock (careful: unlimited risk)<br>
-      <b>Synthetic long stock</b> = long call + short put (same strike)
-    </div>
-    <p>Why use synthetics?</p>
-    <ul>
-      <li><b>Liquidity</b> — if the put is tight and the call is wide, build the put from call + stock instead.</li>
-      <li><b>Capital efficiency</b> — synthetic long stock (long ATM call + short ATM put) costs a fraction of buying 100 shares, same P&amp;L above the strike.</li>
-      <li><b>Pin risk avoidance</b> — roll a short put into synthetic short stock near expiration to dodge assignment.</li>
-    </ul>
-    <p>The signature of a synthetic: it has the <b>same Greeks</b> as the real thing. A synthetic long call has delta ≈ +0.50 ATM, theta negative, vega positive — just like a real long call.</p>
-    ${quiz('You want to short a stock but the borrow fee is 8%/yr. Equivalent position using options?',
-      ['Buy a put','Sell a call + buy a put (same strike)','Synthetic short: sell call + sell put','Just short the stock'], 2,
-      'Synthetic short stock = long put + short call (same K, same expiry). From parity: short stock = short call + long put. Same delta −1, no borrow fee (you pay the option spreads instead).')}
-    ${quiz('A synthetic long stock (long call + short put, same strike) has what advantage over buying 100 shares?',
-      ['No downside risk','Uses less capital','Pays dividends','No theta'], 1,
-      'You pay only the call premium (minus put premium collected) instead of full stock price. Same P&L above/below strike. Tradeoff: no dividends, and assignment risk on the short put.')}
-    ${quiz('A real long call costs $5. Its synthetic (long put + long stock) costs: put $3 + stock $100 = $103. Difference?',
-      ['$98 — you owe the borrow','~$0 after financing and parity','The synthetic is always cheaper','The real call is always cheaper'], 1,
-      'Parity ensures they\'re equivalent after carry. The synthetic ties up $100 of stock; the real call ties up only $5. The $98 difference is roughly PV(strike) − what you\'d earn on the cash. No free lunch.')}
-    ${quiz('Market maker sees a client bid of $5.20 for a call he values at $5.00. Cheapest hedge?',
-      ['Sell the real call at $5.20','Sell synthetic call at $5.20 (buy put + short stock)','Buy stock','Do nothing'], 1,
-      'Sell the synthetic call: short put (collect premium) + short stock (delta hedge). Locks in the $0.20 edge with no residual delta if struck ATM. This is literally how dealers trade options.')}
-  `},
-  { nav:'3. Volatility Smile & Skew', body:`
-    <h2>Volatility Smile &amp; Skew</h2>
-    <p>Black-Scholes assumes one σ for all strikes. The market doesn\'t. Plot IV against strike and you get a <b>smile</b> (or <b>skew</b>):</p>
-    <ul>
-      <li><b>FX options</b> — symmetric smile. OTM calls and puts both richer (fear of depeg either direction).</li>
-      <li><b>Equity options</b> — <i>skew</i>: OTM puts trade at much higher IV than OTM calls. Downside protection is expensive; upside calls are cheap.</li>
-      <li><b>Index options (SPX)</b> — extreme skew. The "left wing" (low-strike puts) can trade 2–3× the ATM IV.</li>
-    </ul>
-    <p>What drives it:</p>
-    <ul>
-      <li><b>Crash premium</b> — markets drop faster than they rise (leverage effect, margin calls, forced selling). OTM puts are the crash hedge everyone wants.</li>
-      <li><b>Supply/demand</b> — institutions buy puts for tail hedging, Structured products short calls. Both compress call IV, inflate put IV.</li>
-      <li><b>Jump risk</b> — Black-Scholes assumes continuous paths. Real markets gap. Smile is the market\'s correction for that.</li>
-    </ul>
-    <div class="callout">A flat smile = market thinks log-returns are normal. The steeper the skew, the more the market is pricing in fat tails on the downside.</div>
-    <p>How traders read it:</p>
-    <ul>
-      <li><b>Skew steepening</b> → fear rising, expect a down move or hedging demand spiking.</li>
-      <li><b>Skew flattening / smile rising on calls</b> → speculative demand for upside (e.g. M&amp;A rumor).</li>
-      <li><b>Term structure</b> — short-dated IV &gt; long-dated IV = near-term event expected.</li>
-    </ul>
-    ${quiz('SPX is at 5000. The 4000-strike put (3-month) trades at 28% IV. The 6000-strike call trades at 15% IV. ATM is 18%. This is:',
-      ['Normal equity skew','An arbitrage','A sign of imminent crash','Broken data'], 0,
-      'Classic equity skew: OTM puts trade at much higher IV than ATM, OTM calls at lower. The market charges a premium for downside protection that supply/demand and crash fear create.')}
-    ${quiz('Why does FX typically show a symmetric smile rather than skew?',
-      ['Currencies are symmetric (a fall in one is a rise in the other)','FX has no jumps','FX markets are less liquid','Central banks fix rates'], 0,
-      'For every currency pair, a drop in EURUSD is a rise in USDEUR. Neither side is structurally "down" — so crash protection demand is symmetric, producing a smile rather than one-sided skew.')}
-    ${quiz('You see equity skew flatten sharply (OTM put IV drops toward call IV). Likely interpretation?',
-      ['Hedging demand fell — complacency','A crash is imminent','Implied vol is about to spike','Dividends changed'], 0,
-      'Flatter skew = less demand for downside protection = more complacency. Often seen near market tops. The reverse (steepening skew with flat ATM IV) is a classic warning signal.')}
-    ${quiz('An OTM put trades at 40% IV but the underlying\'s realized vol is 20%. Why does the put still trade rich?',
-      ['It includes jump/crash premium not captured by realized vol','Market makers are wrong','It\'s an arbitrage','BS model is broken'], 0,
-      'Realized vol measures what happened. Implied vol includes what *could* happen — tail risk, jumps, crashes. The gap is the "variance risk premium" and it\'s why systematically selling OTM puts looks free until it isn\'t.')}
-  `},
-  { nav:'4. Black-Scholes Formula', body:`
-    <h2>The Black-Scholes Formula</h2>
-    <p>For a European call on a non-dividend stock:</p>
-    <div class="callout" style="font-size:15px;text-align:center;margin:14px 0">
-      <b>C = S·N(d<sub>1</sub>) − K·e<sup>−rT</sup>·N(d<sub>2</sub>)</b><br>
-      <span style="font-size:13px">where d<sub>1</sub> = [ln(S/K) + (r + σ²/2)T] / (σ√T),&nbsp;&nbsp; d<sub>2</sub> = d<sub>1</sub> − σ√T</span>
-    </div>
-    <p>Two pieces, each with meaning:</p>
-    <ul>
-      <li><b>S·N(d<sub>1</sub>)</b> — the expected value of receiving the stock <i>if</i> the call finishes ITM, weighted by the risk-neutral probability and the log-normal drift.</li>
-      <li><b>K·e<sup>−rT</sup>·N(d<sub>2</sub>)</b> — the present value of paying the strike <i>if</i> the call finishes ITM. N(d<sub>2</sub>) is the risk-neutral probability of expiring ITM.</li>
-    </ul>
-    <p>For a put, by put-call parity: <b>P = K·e<sup>−rT</sup>·N(−d<sub>2</sub>) − S·N(−d<sub>1</sub>)</b>.</p>
-    <div class="callout"><b>N(d<sub>1</sub>)</b> is NOT the probability of ITM — that\'s <b>N(d<sub>2</sub>)</b>. N(d<sub>1</sub>) is bigger because it also weights by the stock\'s conditional expected value. The delta of a call <i>equals</i> N(d<sub>1</sub>), which is why delta &gt; probability of ITM for ITM calls (delta reflects both likelihood AND payoff magnitude).</div>
-    <p>Key assumptions (and why the formula is "wrong" in practice):</p>
-    <ul>
-      <li><b>Log-normal returns</b> — real returns have fat tails.</li>
-      <li><b>Constant vol</b> — vol changes (hence the smile).</li>
-      <li><b>No jumps</b> — markets gap.</li>
-      <li><b>Continuous trading</b> — you can\'t hedge in discrete ticks.</li>
-      <li><b>Risk-free rate</b> — financing isn\'t equal for everyone.</li>
-    </ul>
-    <p>Traders don\'t use BS to price options — they use market price and <i>invert</i> BS to get IV. The formula becomes a <b>translation device</b> between price and vol, not a pricing model.</p>
-    ${quiz('N(d<sub>2</sub>) represents:',
-      ['The risk-neutral probability the call expires ITM','Delta of the call','The expected stock price','The option premium'], 0,
-      'N(d2) is the risk-neutral probability S > K at expiry. It discounts the strike payment: K·e^(−rT)·N(d2) = PV(strike) × P(ITM).')}
-    ${quiz('The delta of a European call equals:',
-      ['N(d<sub>1</sub>)','N(d<sub>2</sub>)','S·N(d<sub>1</sub>)','e<sup>−rT</sup>·N(d<sub>2</sub>)'], 0,
-      'dC/dS = N(d1). This is why an ATM call has delta ~0.5 — at the money, d1 ≈ 0, N(0) = 0.5. For ITM calls, N(d1) > N(d2) because delta also reflects payoff size, not just ITM probability.')}
-    ${quiz('You see a 3-month ATM call trading at 20% IV. Realized vol over the last 3 months was 12%. This means:',
-      ['The market expects more vol than recently realized','The option is mispriced','Realized vol will definitely rise','The model is broken'], 0,
-      'Implied > realized is normal — the gap is the variance risk premium (compensation for bearing vol risk). Systematic option sellers harvest this premium; it\'s why short-vol strategies are profitable until a jump arrives.')}
-    ${quiz('Why do traders invert Black-Scholes rather than use it to price?',
-      ['Market price is the truth; BS just translates price ↔ IV','BS is too slow','Traders don\'t understand the math','Regulators require it'], 0,
-      'Liquid options have market prices set by supply/demand. BS is used as a dictionary: given a price, what IV does that imply? That IV becomes the common language across strikes/expiries — which is why we talk in IV rather than premium.')}
-    ${quiz('All else equal, as T → 0 for an ATM option, what happens to d<sub>1</sub> and d<sub>2</sub>?',
-      ['d<sub>1</sub> → ±∞, d<sub>2</sub> → ±∞ (gamma explodes ATM)','Both → 0','Both → 1','They converge to delta'], 0,
-      'ln(S/K) → 0 ATM, so numerator → 0 and denominator σ√T → 0. Ratio explodes → N(d1) and N(d2) snap to 0 or 1, but gamma (which has 1/√T) blows up. This is why ATM gamma is highest near expiration — the "pin risk" zone.')}
-  `},
-  { nav:'5. Greek Behavior', body:`
-    <h2>How Greeks Behave</h2>
-    <p>Knowing the static Greek is beginner-level. Pros think about how Greeks <b>change</b> as spot, time, and vol move.</p>
+  { nav:'2. Greek Behavior', body:`
+    <h2>How Greeks Behave in Real Markets</h2>
+    <p>Knowing the static Greek is beginner-level. Pros think about how Greeks <b>change</b> as spot, time, and vol move — because that is what determines whether a position makes or loses money.</p>
     <h3>Delta</h3>
     <ul>
       <li>Call delta: 0 → 1 as spot rises. Put delta: 0 → −1 as spot falls.</li>
       <li>Delta ≈ N(d<sub>1</sub>) ≈ probability of expiring ITM (rough).</li>
-      <li>Delta changes with time: an OTM call\'s delta <i>collapses</i> toward 0 near expiration; an ITM call\'s delta <i>snaps</i> toward 1.</li>
+      <li>Delta changes with time: an OTM call delta <i>collapses</i> toward 0 near expiration; an ITM call delta <i>snaps</i> toward 1.</li>
     </ul>
     <h3>Gamma (dΔ/dS)</h3>
     <ul>
       <li>Peaks ATM, decays as you move ITM or OTM.</li>
       <li><b>Grows</b> as expiration approaches (for ATM options) — this is the "gamma squeeze" zone. Short-dated ATM options have the highest gamma in the market.</li>
-      <li>Deep ITM/OTM gamma → 0 near expiration (delta is already pinned at 1 or 0).</li>
+      <li>This is why market makers dread being short ATM options into expiration Friday — delta swings wildly on small moves.</li>
     </ul>
     <h3>Theta</h3>
     <ul>
@@ -1237,92 +1135,165 @@ const PRO_LESSONS = [
       <li><b>Decays</b> as expiration approaches — short-dated options have little vega even if they have huge gamma.</li>
       <li>This is why an earnings IV crush <i>destroys</i> long-dated options more than short-dated ones (per dollar of premium).</li>
     </ul>
-    <div class="callout">The famous tradeoff: <b>short-dated ATM</b> = high gamma, low vega, high theta. <b>Long-dated ATM</b> = low gamma, high vega, low theta. You\'re always choosing which risk to carry.</div>
-    ${quiz('You hold an OTM call with 1 day to expiration. Stock hasn\'t moved. What\'s happened to delta?',
+    <div class="callout">The famous tradeoff: <b>short-dated ATM</b> = high gamma, low vega, high theta. <b>Long-dated ATM</b> = low gamma, high vega, low theta. You are always choosing which risk to carry.</div>
+    ${quiz('You hold an OTM call with 1 day to expiration. Stock has not moved. What happened to delta?',
       ['Collapsed toward 0','Risen toward 0.5','Risen toward 1','Unchanged'], 0,
       'OTM with no time left = almost certain to expire worthless → delta → 0. The chance of going ITM vanished. This is why OTM options into expiration are "lottery tickets."')}
-    ${quiz('Why is short-dated ATM gamma so dangerous for sellers?',
-      ['Delta can swing ±0.5 in one tick — impossible to hedge fast enough','Gamma is actually low','There is no gamma ATM','It isn\'t — short gamma is always safe'], 0,
-      'Short ATM options near expiry: delta flips from +0.4 to +0.6 on a $1 move. If you\'re short, you\'re suddenly short or long shares at the worst moment. This is "pin risk" and why brokers auto-exercise near expiry.')}
+    ${quiz('Why is short-dated ATM gamma so dangerous for sellers near expiration?',
+      ['Delta can swing ±0.5 in one tick — impossible to hedge fast enough','Gamma is actually low','There is no gamma ATM','It is not — short gamma is always safe'], 0,
+      'Short ATM options near expiry: delta flips from +0.4 to +0.6 on a $1 move. If you are short, you are suddenly short or long shares at the worst moment. This is "pin risk."')}
     ${quiz('Vega is highest for which option?',
       ['Long-dated ATM','Short-dated ATM','Long-dated deep OTM','Short-dated deep ITM'], 0,
-      'Vega scales with √T and peaks ATM. Long-dated ATM options have the most vega — they\'re the most sensitive to IV changes. A 1% IV shift on a 2-year ATM option moves it far more than on a 2-day one.')}
-    ${quiz('You\'re long a 30-day ATM call. 25 days pass (stock flat, IV flat). What happened?',
+      'Vega scales with √T and peaks ATM. Long-dated ATM options have the most vega — they are the most sensitive to IV changes.')}
+    ${quiz('You are long a 30-day ATM call. 25 days pass (stock flat, IV flat). What happened?',
       ['Lost most of theta — decay accelerated','Lost nothing (ATM)','Lost vega','Made money'], 0,
-      'Theta is non-linear — the last week before expiry loses far more than the first week. 25 days into a 30-day option, you\'ve bled most of the extrinsic value.')}
+      'Theta is non-linear — the last week before expiry loses far more than the first week. 25 days into a 30-day option, you have bled most of the extrinsic value.')}
   `},
-  { nav:'6. Volatility Trading', body:`
-    <h2>Volatility Trading</h2>
-    <p>Most option trades aren\'t directional bets on the stock — they\'re bets on <b>volatility</b>. Two ways to trade it:</p>
-    <h3>Realized vs Implied</h3>
-    <ul>
-      <li><b>Realized vol (RV)</b> — what the stock actually did. Backward-looking, measured from price history.</li>
-      <li><b>Implied vol (IV)</b> — what the market expects. Forward-looking, extracted from option prices via Black-Scholes.</li>
-      <li><b>Variance risk premium (VRP)</b> = IV − RV. Usually positive (market overpays for insurance). Systematic short-vol strategies harvest this — until a jump wipes out years of premium.</li>
-    </ul>
-    <h3>Vega Plays</h3>
-    <ul>
-      <li><b>Long vega</b> — buy straddles/strangles before an event you think will move more than priced in.</li>
-      <li><b>Short vega</b> — sell iron condors / strangles when IV is elevated and you expect mean reversion.</li>
-      <li><b>Vega-neutral</b> — calendar spreads (short near-term, long far-term) bet on the <i>shape</i> of the vol term structure, not its level.</li>
-    </ul>
-    <h3>Delta Hedging</h3>
-    <p>A market maker who sells a call is short delta. To remove the directional risk, she buys shares (delta hedge). Now she\'s <b>short gamma</b>: every $1 up, she has to buy more (worse price); every $1 down, she has to sell (worse price). The cost of this constant "buying high, selling low" is called <b>realized vol slippage</b>, and it\'s roughly theta. So:</p>
-    <div class="callout" style="text-align:center">
-      <b>Short gamma + delta-hedged ≈ short vol</b> — you profit if realized vol &lt; implied vol (theta &gt; hedging cost). Lose if realized &gt; implied.
-    </div>
-    ${quiz('You sell a 1-month ATM straddle for $10 total premium. Stock realizes 15% vol; you priced it at 20% IV. Likely P&amp;L?',
-      ['Profit — you collected more than the realized move cost','Loss','Break-even','Depends on direction'], 0,
-      'If realized < implied, the hedging cost (buying high, selling low to stay delta-neutral) is less than the theta collected. That\'s the variance risk premium paying off — assuming you actually delta-hedged.')}
-    ${quiz('A calendar spread (sell 30-day ATM call, buy 90-day ATM call, same strike) is primarily a bet on:',
-      ['The vol term structure shape','Spot direction','Dividends','Interest rates'], 0,
-      'The near-term option has higher short-dated vega decay; the far option holds vega longer. Net: you\'re short near-term IV, long far IV. Profits if the term structure flattens (near IV falls relative to far).')}
-    ${quiz('Why does shorting OTM puts "feel" like free money most of the time?',
-      ['VRP + most of the time no crash happens → premium collected with no realization','Puts can\'t lose money','OTM puts always expire worthless','Delta is zero'], 0,
-      'Positive variance risk premium + low tail-event frequency = frequent small wins. The distribution is "many small gains, rare catastrophic losses." This is the shape that blows up short-vol funds — years of theta, wiped out in one jump.')}
+  { nav:'3. Earnings & IV Crush', body:`
+    <h2>Earnings and the IV Crush</h2>
+    <p>The single most predictable vol event in equities. Here is the lifecycle:</p>
+    <h3>Before earnings (the ramp)</h3>
+    <p>As the earnings date approaches, IV <b>rises</b> — often dramatically. A stock that normally trades 25% IV can spike to 40-60% IV in the week before the print. Why? The market does not know what the earnings number, guidance, or CEO commentary will be, so it prices in a wider range of outcomes. Options get expensive <i>even if the stock has not moved</i>.</p>
+    <div class="callout">Key trap: buying options <b>before</b> earnings feels safe (low realized vol, big expected move) but you are paying the inflated IV. If the print lands in line, IV collapses and your option loses value even with the stock unchanged.</div>
+    <h3>The print (the move)</h3>
+    <p>Earnings drop. Stock gaps — often 5-10% — in the direction of the surprise. Your option delta captures the move. But IV is still elevated because the market is still digesting guidance, conference call, analyst reactions.</p>
+    <h3>The crush (day 1-3 after)</h3>
+    <p>The uncertainty is resolved. IV <b>collapses</b> back toward the stock baseline — often 50-70% lower than the pre-earnings peak. This is the <b>IV crush</b>, and it is the dominant driver of post-earnings option P&amp;L. A long straddle can <i>lose</i> money even when the stock moved 5% if IV falls faster than delta gains.</p>
+    <p>Try this in the IV Crush tab — watch IV fall while the option price bleeds despite a spot move.</p>
+    ${quiz('You buy an ATM straddle the day before earnings for $8. Stock gaps 4% on the print. IV was 45% pre-earnings, collapses to 25% after. Most likely outcome:',
+      ['Loss — IV crush outweighed the move','Profit — the 4% move saved you','Break-even','Profit — straddles always win earnings'], 0,
+      'A 4% move on a straddle typically captures ~$4 of delta. But the IV collapse from 45%→25% can destroy $5-6 of vega. Net: loss. This is why buying pre-earnings straddles is a known losing trade statistically.')}
+    ${quiz('Why does IV rise before earnings even if the stock has not moved?',
+      ['Market prices in a wider expected range from the unknown outcome','Because realized vol is high','Because delta is high','Because theta is positive'], 0,
+      'IV is forward-looking. The market does not know the earnings result, so it prices a wider distribution of outcomes → higher IV. Realized vol can be zero and IV still rises.')}
+    ${quiz('Best strategy if you believe the earnings move will be SMALLER than the IV-priced move?',
+      ['Short a straddle or iron condor','Buy a straddle','Buy a long call','Buy a long put'], 0,
+      'If implied move &gt; realized move, short vol wins. Selling a straddle or iron condor collects the elevated premium; IV crush then lets you buy back cheap. Risk: unlimited if the stock actually gaps big.')}
+    ${quiz('A stock normally trades 20% IV. One week before earnings, IV is 50%. The straddle prices in an implied move of $8. What does that $8 represent?',
+      ['The market expected 1-standard-deviation move by expiry','Guaranteed move','The earnings result','The dividend'], 0,
+      'Straddle price ≈ IV × √T × S × 0.8. It implies roughly a 1σ move. If you think the real move will be &lt; $8, short the straddle. If &gt; $8, buy it.')}
   `},
-  { nav:'7. American Exercise', body:`
-    <h2>American Exercise &amp; Early Exercise</h2>
-    <p>US equity options are <b>American</b> — exercisable any day before expiration. But early exercise is almost always wrong. The rule:</p>
-    <div class="callout"><b>Never early-exercise a call if you can sell it instead</b> — the option\'s time value + financing is worth more than the intrinsic you capture.</div>
-    <p>Exceptions when early exercise makes sense:</p>
+  { nav:'4. Vol Spikes Around Events', body:`
+    <h2>Volatility Spikes Around Events</h2>
+    <p>Earnings are the most predictable vol event. The less predictable ones — <b>Fed meetings, CPI prints, geopolitical shocks, FDA approvals, M&amp;A rumors</b> — are where vol traders actually make or lose money.</p>
+    <h3>The pattern</h3>
     <ul>
-      <li><b>Deep ITM call, dividend approaching</b> — exercise the day before ex-div to capture the dividend <i>only if</i> the remaining time value &lt; dividend.</li>
-      <li><b>Deep ITM put</b> — exercise to free up the strike cash and earn interest, if remaining time value &lt; interest on strike × days left. (Puts are more often early-exercised than calls.)</li>
+      <li><b>Pre-event</b>: IV rises as the event approaches. Option buyers bid up protection. Term structure inverts (near-term IV &gt; far-term IV).</li>
+      <li><b>Event hits</b>: spot gaps. Realized vol explodes. Market makers scramble to re-hedge.</li>
+      <li><b>Post-event</b>: IV mean-reverts. If the event was a non-event (Fed did what was expected), IV collapses (crush). If the event was a shock (surprise hike, war escalation), IV stays elevated and term structure stays inverted.</li>
     </ul>
-    <p>European options (SPX, most index options) can\'t be early-exercised — cleaner, no pin risk, why institutions prefer them.</p>
-    ${quiz('You own a deep ITM call (delta 0.98) with 5 days to expiry. Stock goes ex-dividend tomorrow for $1.00. Time value is $0.20. Best action?',
-      ['Exercise now to capture the dividend','Hold to expiration','Sell the call','Wait until after ex-div'], 0,
-      'Exercise tonight → you own stock tomorrow → collect $1.00 dividend. Cost: give up $0.20 time value. Net +$0.80 vs holding. This is the classic call early-exercise case.')}
-    ${quiz('Why do puts get early-exercised more often than calls?',
-      ['Earn interest on strike cash','Puts have less time value','Because puts are European','Traders prefer puts'], 0,
-      'Exercising a deep ITM put converts short stock into cash at the strike. That cash earns interest for the remaining days. If that interest exceeds the remaining time value, exercise pays. Calls don\'t earn interest on the strike — they pay it.')}
-    ${quiz('You\'re short a deep ITM American put, 3 days to expiry. Risk?',
-      ['Early assignment — long stock at strike when you didn\'t want it','No risk','Loss of premium','Dividend risk'], 0,
-      'Short deep-ITM puts near expiry frequently get early-exercised by the long for the interest. You get assigned long stock at the strike overnight. This is why short puts near expiry require margin and why many traders roll them away.')}
+    <h3>Real examples you have lived through</h3>
+    <ul>
+      <li><b>Fed FOMC meetings</b> — VIX typically rises into the announcement, then drops if the statement is on-consensus. A hawkish surprise can keep VIX elevated for days.</li>
+      <li><b>CPI prints</b> — post-2022, a hot CPI can move IV across the entire equity market, not just one stock. Index options (SPX) re-price en masse.</li>
+      <li><b>Geopolitical shocks</b> — wars, pandemics. VIX can double overnight. These are the events that bankrupt short-vol funds (XIV in Feb 2018, LJM in Feb 2018).</li>
+      <li><b>FDA approvals</b> — biotech stocks can have IV at 200%+ before an adcom decision. Binary outcome: the stock either triples or halves.</li>
+    </ul>
+    <div class="callout">Rule of thumb: if the market <i>knows</i> the event date (Fed, earnings, FDA), IV rises into it and crushes after. If the event is a <i>surprise</i> (war, crash), IV spikes instantly and stays high.</div>
+    ${quiz('VIX is at 15. A Fed meeting is in 3 days. What typically happens to near-term SPX IV?',
+      ['Rises into the meeting, then crushes if on-consensus','Falls into the meeting','Stays flat','Doubles immediately'], 0,
+      'Known event date → IV rises as protection buyers bid up near-term options. Post-meeting, if the statement matched expectations, IV collapses back. This is why "sell the rumor, buy the news" exists in vol too.')}
+    ${quiz('A biotech stock has an FDA decision tomorrow. IV is 180%. What does that imply?',
+      ['Market expects a huge binary outcome — the stock could move ±50%+','The stock is going bankrupt','IV is broken','Realized vol is 180%'], 0,
+      '180% IV on a binary event means the market prices a very wide distribution of outcomes — approval = moon, rejection = cliff. These are the highest-IV events in equities. Short vol here is picking up pennies in front of a steamroller.')}
+    ${quiz('Why do short-vol funds blow up on geopolitical shocks but not on earnings?',
+      ['', '', '', ''], 0,
+      'Earnings are stock-specific and dated — funds spread risk across many names. A geopolitical shock hits the entire market at once, every short-vol position gaps against you simultaneously, and there is no "after the event" recovery because the shock can persist. Correlation goes to 1.')}
+    ${quiz('You see SPX term structure invert (1-month IV &gt; 6-month IV). What does this signal?',
+      ['Market expects near-term volatility — event or fear','Market expects calm','Dividends changed','Rates are falling'], 0,
+      'Normal term structure: far-dated IV &gt; near-dated (more time = more uncertainty). Inversion means the market is pricing elevated near-term risk — usually before a known event (Fed, CPI) or during a stress episode.')}
   `},
-  { nav:'8. Risk & Position Sizing', body:`
-    <h2>Risk Management for Option Traders</h2>
+  { nav:'5. Pricing Uncertainty', body:`
+    <h2>How Markets Price Uncertainty</h2>
+    <p>Implied volatility is not "how volatile the stock is." It is <b>how uncertain the market is about where the stock will be</b>. The distinction matters:</p>
+    <ul>
+      <li><b>Realized vol</b> = what the stock actually did (backward-looking, measured from prices).</li>
+      <li><b>Implied vol</b> = what the market expects (forward-looking, extracted from option prices).</li>
+    </ul>
+    <p>When the two diverge, that gap is the <b>variance risk premium (VRP)</b> — and it is usually positive (implied &gt; realized). The market overpays for protection because:</p>
+    <ul>
+      <li><b>Fear asymmetry</b> — a crash hurts more than a rally feels good. Investors bid up puts for insurance.</li>
+      <li><b>Jump risk</b> — Black-Scholes assumes smooth paths. Real markets gap. IV embeds a premium for that.</li>
+      <li><b>Supply/demand</b> — structured products, pension funds, and risk parity strategies are natural option buyers. They pay up.</li>
+    </ul>
+    <h3>What uncertainty looks like in IV</h3>
+    <ul>
+      <li><b>Pre-event uncertainty</b> — IV rises before an unknown outcome (earnings, Fed, election). The market does not know, so it prices a wide range.</li>
+      <li><b>Regime uncertainty</b> — during a crisis (2008, March 2020, 2022 rate hike cycle), the entire vol surface lifts and stays elevated for weeks. The market does not know when it ends.</li>
+      <li><b>Idiosyncratic uncertainty</b> — a CEO resignation, accounting probe, activist report. Single-stock IV spikes with no market-wide move.</li>
+    </ul>
+    <div class="callout">IV is a <b>forward expectation</b>, not a backward measurement. When IV is high, the market is uncertain. When IV is low, the market is complacent. High IV does not mean "about to crash" — it means "priced for a big move either way."</div>
+    ${quiz('A stock has realized 15% vol over the last month. Its 30-day ATM options trade at 22% IV. The gap is:',
+      ['Variance risk premium — the market overpays for protection','An arbitrage','A sign the stock will crash','Broken data'], 0,
+      'IV &gt; realized is the normal state. The 7% gap is the VRP — compensation option sellers demand for bearing vol risk. Systematic short-vol strategies harvest this premium, until a jump arrives.')}
+    ${quiz('VIX is at 35 during a market selloff. What does that tell you?',
+      ['', '', '', ''], 0,
+      'High VIX = market is pricing a wide range of near-term outcomes. It does NOT tell you direction — a 35 VIX could precede a sharp rebound (the "VIX top = market bottom" pattern) or continued selling. It tells you uncertainty, not direction.')}
+    ${quiz('During the March 2020 COVID crash, VIX peaked at 82 but realized vol on SPX was ~120%. What happened?',
+      ['Realized exceeded implied — short vol got crushed','Implied was too high','VIX was broken','Options mispriced'], 0,
+      'Rare case where realized &gt; implied. Even at VIX 82, the actual daily moves were so extreme that short-vol positions lost money. This is the "the market can stay irrational" edge case that kills VRP-harvesters.')}
+    ${quiz('A stock announces an accounting probe. IV spikes from 25% to 60% in a day. Spot is unchanged. What happened?',
+      ['Market re-priced the range of outcomes — uncertainty jumped','Spot will crash tomorrow','Dividends changed','The model broke'], 0,
+      'Idiosyncratic uncertainty. The market does not know how bad the probe is, so it prices a wider distribution. Spot has not moved yet, but the option prices now reflect a much bigger expected range.')}
+  `},
+  { nav:'6. Volatility Skew as a Fear Signal', body:`
+    <h2>Volatility Skew: Reading Fear from the Surface</h2>
+    <p>Plot IV against strike and you get the <b>volatility smile</b>. For equity indices, it is not a smile — it is a <b>skew</b>: OTM puts trade at much higher IV than OTM calls.</p>
+    <h3>Why skew exists</h3>
+    <ul>
+      <li><b>Crash premium</b> — markets drop faster than they rise. Margin calls, forced selling, deleveraging. OTM puts are the crash hedge everyone wants.</li>
+      <li><b>Supply/demand</b> — institutions buy OTM puts for tail hedging. Structured products (yield notes) short OTM calls. Both compress call IV, inflate put IV.</li>
+      <li><b>Jump risk</b> — Black-Scholes assumes smooth paths. Real markets gap down. Skew is the market correction for that.</li>
+    </ul>
+    <h3>Reading skew as a fear signal</h3>
+    <ul>
+      <li><b>Skew steepening</b> (OTM put IV rising faster than ATM) → hedging demand rising → fear building. Often precedes selloffs.</li>
+      <li><b>Skew flattening</b> → complacency, or speculative demand for upside calls (e.g. M&amp;A rumor, meme stock).</li>
+      <li><b>Both wings rising</b> → market expects big move either direction (election, binary event).</li>
+    </ul>
+    <div class="callout">The CBOE SKEW index tracks SPX 30-day skew. A reading above 145 = market paying up for tail protection = elevated crash hedging. Not a timing signal, but a sentiment gauge.</div>
+    <h3>Real example</h3>
+    <p>SPX at 5000. The 4000-strike put (3-month, 20% OTM) trades at 28% IV. The 6000-strike call (3-month, 20% OTM) trades at 15% IV. ATM is 18%. That gap — 13 IV points between equidistant wings — is the market charging a premium for downside protection that supply/demand and crash fear create.</p>
+    ${quiz('You see SPX skew flatten sharply (OTM put IV drops toward call IV). Most likely interpretation?',
+      ['Hedging demand fell — complacency','A crash is imminent','Implied vol is about to spike','Dividends changed'], 0,
+      'Flatter skew = less demand for downside protection = more complacency. Often seen near market tops. The reverse (steepening skew with flat ATM IV) is a classic warning signal.')}
+    ${quiz('Why does an OTM put trade at 40% IV when the stock realized only 20% vol?',
+      ['It includes jump/crash premium not captured by realized vol','Market makers are wrong','It is an arbitrage','The BS model is broken'], 0,
+      'Realized vol measures what happened. Implied vol includes what COULD happen — tail risk, jumps, crashes. The gap is the variance risk premium. Systematically selling OTM puts looks free until a jump arrives (2020, 2018, 2008).')}
+    ${quiz('During a market selloff, skew typically:',
+      ['Steepens — put demand surges','Flattens','Inverts','Goes to zero'], 0,
+      'As the market falls, demand for further-downside protection surges. OTM put IV rises faster than ATM. This is why skew is a fear gauge: steepening = panic buying of puts.')}
+    ${quiz('A meme stock has OTM calls trading at higher IV than OTM puts. What does this signal?',
+      ['Speculative demand for upside — retail buying calls','A crash is coming','Normal equity skew','An arbitrage'], 0,
+      'Inverted skew = upside demand &gt; downside demand. Rare in equities, common during meme-stock frenzies or M&amp;A rumors when retail piles into OTM calls. The market is pricing a bigger chance of a moon shot than a cliff.')}
+  `},
+  { nav:'7. Risk & Position Sizing', body:`
+    <h2>Risk Management for Real Trading</h2>
     <p>The strategies tab teaches <i>what</i> to trade. This is <i>how much</i> and <i>when not to</i>.</p>
     <h3>Position Sizing</h3>
     <ul>
-      <li><b>Max risk per trade</b> — 1–2% of account. For a defined-risk spread, that\'s the spread width × contracts × 100.</li>
-      <li><b>Notional, not premium</b> — selling a $1 put for $0.20 "only" risks $80/contract, but the notional is $100 × 100 = $10,000. If assigned, you\'re buying $10k of stock. Size against notional.</li>
+      <li><b>Max risk per trade</b> — 1-2% of account. For a defined-risk spread, that is the spread width × contracts × 100.</li>
+      <li><b>Notional, not premium</b> — selling a $100 put for $2 "only" risks $98/contract, but the notional is $100 × 100 = $10,000. If assigned, you are buying $10k of stock. Size against notional.</li>
       <li><b>Greek limits</b> — pro desks cap total delta, gamma, vega. A retail trader should know their portfolio delta in share-equivalents (delta × 100 × contracts).</li>
     </ul>
     <h3>The Four Silent Risks</h3>
     <ul>
       <li><b>Pin risk</b> — short options near the strike on expiration day. Assignment uncertainty. Roll or close.</li>
       <li><b>Gamma risk</b> — short gamma near expiry. Delta swings force hedging at bad prices.</li>
-      <li><b>Skew risk</b> — a vertical spread that\'s "delta neutral" can still lose if skew shifts.</li>
-      <li><b>Correlation risk</b> — a portfolio of "independent" short-vol trades all blows up together in a crash.</li>
+      <li><b>Skew risk</b> — a vertical spread that is "delta neutral" can still lose if skew shifts.</li>
+      <li><b>Correlation risk</b> — a portfolio of "independent" short-vol trades all blows up together in a crash. This is what killed Long-Term Capital and many short-vol funds.</li>
     </ul>
-    <div class="callout">The cardinal rule: <b>defined-risk strategies still have tail risk</b> — assignment gaps, early exercise, liquidity gaps at the strike. "Defined" means the math has a floor, not that you\'re safe.</div>
+    <h3>The rules that actually matter</h3>
+    <ul>
+      <li><b>Never hold a short option into expiration Friday</b> if it is near the strike. Close Thursday or Friday morning. Gamma is maximized and assignment is uncertain.</li>
+      <li><b>Treat defined-risk strategies as having tail risk</b> — assignment gaps, early exercise, liquidity gaps at the strike. "Defined" means the math has a floor under normal settlement, not that you are safe.</li>
+      <li><b>Size for the notional you will own if assigned</b>, not the premium collected. A $1 wide put spread risks $100/contract. A naked $100 put risks $10,000 of stock. They are not the same trade.</li>
+    </ul>
     ${quiz('You have a $50k account and sell 10 put spreads, $5 wide, net credit $1. Max loss?',
       ['-$4,000 (8% of account)','-$400','$50,000','-$5,000'], 0,
-      'Max loss per spread = $5 − $1 = $4 × 100 = $400. Ten spreads = $4,000 = 8% of account. Way over the 1–2% rule. Cut size to 2 spreads.')}
-    ${quiz('You\'re net short 100 vega across your book. Volatility spike. Rough P&amp;L?',
-      ['-$100 per 1% IV rise','-$1','+$100','+$10'], 0,
+      'Max loss per spread = $5 − $1 = $4 × 100 = $400. Ten spreads = $4,000 = 8% of account. Way over the 1-2% rule. Cut size to 2 spreads.')}
+    ${quiz('You are net short 100 vega across your book. Volatility spikes 5%. Rough P&L?',
+      ['', '', '', ''], 0,
       'Short 100 vega → lose $100 per 1% IV increase. A 5% IV spike (common in a selloff) = -$500. Vega limits exist precisely for this.')}
     ${quiz('Best reason to close a short-dated short option position the day before expiration?',
       ['Avoid pin risk and gamma explosion','To collect more premium','Because the broker forces you','No reason'], 0,
